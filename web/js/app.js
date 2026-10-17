@@ -1,6 +1,172 @@
 (function () {
   "use strict";
 
+  const I18N = window.KANAN_I18N;
+  const params = new URLSearchParams(window.location.search);
+  const BLOCK = 'title, h1, h2, h3, p, li, dt, dd, label, th, td, figcaption, button, span.visually-hidden';
+  const pageTranslations = new Map(I18N.page);
+  let lang = initialLanguage();
+
+  function norm(text) {
+    return text.replace(/\s+/g, " ").trim();
+  }
+
+  function skip(el) {
+    return el.closest("#whatsappInteractiveBody, .navbar-brand, [data-i18n-skip]");
+  }
+
+  // Conserva el HTML antes de dibujar o traducir cualquier texto.
+  const leaves = Array.from(document.querySelectorAll(BLOCK)).filter(function isLeaf(el) {
+    return !skip(el) && norm(el.textContent) &&
+      !Array.from(el.querySelectorAll(BLOCK)).some(function hasText(child) {
+        return norm(child.textContent);
+      });
+  });
+  const links = Array.from(document.querySelectorAll("a")).filter(function isSeparateLink(el) {
+    return !skip(el) && !el.closest(BLOCK) && norm(el.textContent);
+  });
+  const pageOriginals = leaves.concat(links).map(function saveBlock(el) {
+    return { el: el, html: el.innerHTML };
+  });
+  const attrOriginals = [];
+  document.querySelectorAll("[placeholder], [aria-label], [title]").forEach(function saveAttributes(el) {
+    if (el.closest("#whatsappInteractiveBody")) return;
+    const owner = pageOriginals.find(function containsElement(block) {
+      return block.el.contains(el);
+    });
+    const path = [];
+    if (owner) {
+      let child = el;
+      while (child !== owner.el) {
+        path.unshift(Array.from(child.parentElement.children).indexOf(child));
+        child = child.parentElement;
+      }
+    }
+    ["placeholder", "aria-label", "title"].forEach(function saveAttribute(name) {
+      if (el.hasAttribute(name)) {
+        attrOriginals.push({ el: el, owner: owner, path: path, name: name, value: el.getAttribute(name) });
+      }
+    });
+  });
+
+  function initialLanguage() {
+    const fromUrl = params.get("lang");
+    if (fromUrl === "es" || fromUrl === "yua") return fromUrl;
+    try {
+      const saved = localStorage.getItem("kanan-lang");
+      if (saved === "es" || saved === "yua") return saved;
+    } catch (error) {
+      // El selector funciona aunque el almacenamiento esté bloqueado.
+    }
+    return "es";
+  }
+
+  function t(key, vars = {}) {
+    return I18N.ui[lang][key].replace(/\{(keyword|type)\}/g, function substitute(match, name) {
+      return Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : match;
+    });
+  }
+
+  function translatePage() {
+    pageOriginals.forEach(function translateBlock(block) {
+      const html = lang === "yua" && pageTranslations.has(norm(block.html))
+        ? pageTranslations.get(norm(block.html)) : block.html;
+      if (block.el.innerHTML !== html) block.el.innerHTML = html;
+    });
+    attrOriginals.forEach(function translateAttribute(attr) {
+      // Los descendientes pueden haberse reemplazado al traducir el bloque.
+      const el = attr.owner ? attr.path.reduce(function findChild(parent, index) {
+        return parent && parent.children[index];
+      }, attr.owner.el) : attr.el;
+      if (!el) return;
+      const value = lang === "yua" && Object.prototype.hasOwnProperty.call(I18N.attrs, attr.value)
+        ? I18N.attrs[attr.value] : attr.value;
+      el.setAttribute(attr.name, value);
+    });
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-lang]").forEach(function markLanguage(btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === lang));
+    });
+  }
+
+  function changeLanguage(nextLang) {
+    if (nextLang !== "es" && nextLang !== "yua") return;
+    lang = nextLang;
+    try {
+      localStorage.setItem("kanan-lang", lang);
+    } catch (error) {
+      // No hace falta almacenamiento para cambiar el idioma.
+    }
+    translatePage();
+    if (currentUiState === "loading") {
+      setRiskBadge(t("badge.loading"), "bg-dfl-blue");
+      const thinking = whatsappBody.querySelector(".thinking");
+      if (thinking) {
+        thinking.querySelector(".thinking__title").textContent = t(thinking.classList.contains("is-settled")
+          ? "thinking.doneTitle" : "thinking.title");
+        thinking.querySelector(".visually-hidden").textContent = t("thinking.sr");
+        thinking.querySelector("#cancelAnalysisBtn").textContent = t("btn.cancel");
+      }
+      if (stopThinking) stopThinking.refresh();
+    } else {
+      renderSimulatorState(lastRender.state, lastRender.source, lastRender.feedback);
+    }
+  }
+
+  // Solo traduce motivos que coincidan por completo con las frases conocidas.
+  function translateMotivo(motivo) {
+    const dictionary = I18N.motivo;
+    const text = norm(String(motivo));
+    const prefix = dictionary.prefixes.find(function matchesPrefix(pair) {
+      return text.startsWith(pair[0]);
+    });
+    if (!prefix) return null;
+    let rest = text.slice(prefix[0].length);
+    const output = [prefix[1]];
+    if (rest && !rest.startsWith(" ")) return null;
+    rest = rest.slice(1);
+    if (rest && !rest.startsWith(dictionary.casesLabel[0])) {
+      const partial = rest.startsWith(dictionary.partialLabel[0] + " ");
+      if (partial) rest = rest.slice(dictionary.partialLabel[0].length + 1);
+      const signals = [];
+      while (true) {
+        const signal = dictionary.signals.find(function matchesSignal(pair) {
+          return rest.toLowerCase().startsWith(pair[0].toLowerCase());
+        });
+        if (!signal) return null;
+        signals.push(signal[1]);
+        rest = rest.slice(signal[0].length);
+        if (rest.startsWith(".")) {
+          rest = rest.slice(1);
+          break;
+        }
+        if (rest.startsWith(", ")) rest = rest.slice(2);
+        else if (rest.startsWith(dictionary.and[0])) rest = rest.slice(dictionary.and[0].length);
+        else return null;
+      }
+      const last = signals.pop();
+      let list = signals.length ? signals.join(", ") + dictionary.and[1] + last : last;
+      list = (partial ? list.charAt(0).toLowerCase() : list.charAt(0).toUpperCase()) + list.slice(1);
+      output.push((partial ? dictionary.partialLabel[1] + " " : "") + list + ".");
+      if (rest && !rest.startsWith(" ")) return null;
+      rest = rest.slice(1);
+    }
+    if (rest) {
+      const label = dictionary.casesLabel[0] + " ";
+      if (!rest.startsWith(label) || !rest.endsWith(".")) return null;
+      const cases = rest.slice(label.length, -1).split("; ");
+      if (!cases.every(function knownCase(name) {
+        return Object.prototype.hasOwnProperty.call(dictionary.cases, name);
+      })) return null;
+      output.push(dictionary.casesLabel[1] + " " + cases.map(function translateCase(name) {
+        return dictionary.cases[name];
+      }).join("; ") + ".");
+    }
+    return output.join(" ");
+  }
+
+  translatePage();
+
   const API_URL = "api/analizar.php";
   const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
   const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -124,16 +290,17 @@
 
   let currentPatternKey = "nieto_ia";
   let currentUiState = "success";
-  let lastAnalysis = SCAM_PATTERNS.nieto_ia;
+  let lastAnalysis = { kind: "catalog", key: "nieto_ia" };
+  let lastRender = { state: "success", source: lastAnalysis };
   let activeRequest = null;
   let stopThinking = null;
 
   // Mensajes mientras piensa: cada paso trae su animación de thinking-orbs
   const THINKING_STEPS = [
-    { orb: "listening", text: "Leyendo tu mensaje…" },
-    { orb: "searching", text: "Buscando señales de urgencia, secreto y dinero…" },
-    { orb: "connecting", text: "Comparando con casos reales de Yucatán…" },
-    { orb: "composing", text: "Preparando qué hacer y a quién llamar…" }
+    { orb: "listening", key: "thinking.step1" },
+    { orb: "searching", key: "thinking.step2" },
+    { orb: "connecting", key: "thinking.step3" },
+    { orb: "composing", key: "thinking.step4" }
   ];
   const THINKING_STEP_MS = 1800;
   const ORB_SIZE = 64;
@@ -200,6 +367,8 @@
     let stepIndex = 0;
     let rafId = 0;
     let swapId = 0;
+    let stepTimer = 0;
+    let settled = false;
     const startedAt = performance.now();
 
     function drawAt(tSec) {
@@ -217,14 +386,14 @@
       // Después de la primera vuelta repite todo menos "Leyendo"
       stepIndex = stepIndex + 1 < steps.length ? stepIndex + 1 : 1;
       stepEl.classList.add("is-swapping");
-      setTimeout(() => {
-        stepEl.textContent = steps[stepIndex].text;
+      stepTimer = setTimeout(() => {
+        stepEl.textContent = t(steps[stepIndex].key);
         stepEl.classList.remove("is-swapping");
         if (reduceMotion) drawAt(0.6);
       }, 200);
     }
 
-    stepEl.textContent = steps[0].text;
+    stepEl.textContent = t(steps[0].key);
     if (reduceMotion) drawAt(0.6);
     else rafId = requestAnimationFrame(tick);
     swapId = setInterval(nextStep, THINKING_STEP_MS);
@@ -232,10 +401,16 @@
     function stop() {
       cancelAnimationFrame(rafId);
       clearInterval(swapId);
+      clearTimeout(stepTimer);
     }
+    stop.refresh = function refresh() {
+      stepEl.textContent = t(settled ? "thinking.done" : steps[stepIndex].key);
+    };
     // Deja de rotar mensajes y muestra el cierre; el orbe sigue hasta que se desvanece
     stop.settle = function settle(text) {
       clearInterval(swapId);
+      clearTimeout(stepTimer);
+      settled = true;
       stepEl.classList.remove("is-swapping");
       stepEl.textContent = text;
     };
@@ -260,7 +435,7 @@
     }
     if (stopThinking && stopThinking.settle && doneText) {
       stopThinking.settle(doneText);
-      thinkingEl.querySelector(".thinking__title").textContent = "El Guardián terminó de revisar";
+      thinkingEl.querySelector(".thinking__title").textContent = t("thinking.doneTitle");
     }
     // Ya no hay nada que cancelar
     thinkingEl.classList.add("is-settled");
@@ -290,15 +465,31 @@
     }, ENTER_MS);
   }
 
-  function renderSimulatorState(state, customAnalysis) {
+  function renderSimulatorState(state, customAnalysis, feedback = "") {
     if (stopThinking) {
       stopThinking();
       stopThinking = null;
     }
     if (state !== "loading") abortActiveRequest();
     currentUiState = state;
+    const source = state === "success"
+      ? customAnalysis || { kind: "catalog", key: currentPatternKey }
+      : customAnalysis;
+    lastRender = { state: state, source: source, feedback: feedback };
     const keyword = escapeHtml((familyKeywordInput && familyKeywordInput.value.trim()) || "Xux-Marquesita");
-    const pattern = customAnalysis || SCAM_PATTERNS[currentPatternKey];
+    let pattern;
+    if (state === "success") {
+      if (source.kind === "api") {
+        pattern = mapApiAnalysis(source.data, source.request);
+      } else {
+        pattern = {
+          ...SCAM_PATTERNS[source.key],
+          ...(lang === "yua" ? I18N.patterns.yua[source.key] : {}),
+          inputMessage: SCAM_PATTERNS[source.key].inputMessage,
+          isCatalogFallback: Boolean(source.isCatalogFallback)
+        };
+      }
+    }
 
     // Marca el botón de estado activo
     document.querySelectorAll("[data-ui-state]").forEach((btn) => {
@@ -314,25 +505,26 @@
     });
 
     if (state === "loading") {
-      setRiskBadge("Analizando…", "bg-dfl-blue");
+      setRiskBadge(t("badge.loading"), "bg-dfl-blue");
       whatsappBody.innerHTML = `
         <div class="chat-bubble-bot thinking">
           <div class="thinking__row">
             <canvas class="thinking__orb" aria-hidden="true"></canvas>
             <div>
-              <p class="thinking__title fz-18 fw-700 color-1n mb-1">El Guardián está pensando</p>
+              <p class="thinking__title fz-18 fw-700 color-1n mb-1">${t("thinking.title")}</p>
               <p class="thinking__step fz-16 color-11n mb-0" aria-hidden="true"></p>
-              <span class="visually-hidden">Analizando tu mensaje. Toma unos segundos.</span>
+              <span class="visually-hidden">${t("thinking.sr")}</span>
             </div>
           </div>
           <button type="button" id="cancelAnalysisBtn" class="btn btn-round bg-color-5n px-3 py-1 fz-16 fw-600 color-1n mt-3">
-            Cancelar
+            ${t("btn.cancel")}
           </button>
         </div>
       `;
-      const hasImage = Boolean(captureInput && captureInput.files && captureInput.files.length);
+      const hasImage = activeRequest ? Boolean(activeRequest.request.file)
+        : Boolean(captureInput && captureInput.files && captureInput.files.length);
       const steps = hasImage
-        ? [{ orb: "listening", text: "Leyendo tu captura de pantalla…" }].concat(THINKING_STEPS.slice(1))
+        ? [{ orb: "listening", key: "thinking.step1Image" }].concat(THINKING_STEPS.slice(1))
         : THINKING_STEPS;
       stopThinking = startThinking(
         whatsappBody.querySelector(".thinking__orb"),
@@ -347,25 +539,25 @@
     }
 
     if (state === "image-error") {
-      setRiskBadge("Revisa la imagen", "bg-color-23", "color-1n");
+      setRiskBadge(t("imageError.badge"), "bg-color-23", "color-1n");
       whatsappBody.innerHTML = `
         <div class="chat-bubble-bot">
-          <p class="fz-16 color-11n mb-0">La imagen debe ser JPEG, PNG o WebP y pesar menos de 8 MB.</p>
+          <p class="fz-16 color-11n mb-0">${t("imageError.text")}</p>
         </div>
       `;
       return;
     }
 
     if (state === "service-error") {
-      setRiskBadge("Sin resultado", "bg-dfl-blue");
+      setRiskBadge(t("serviceError.badge"), "bg-dfl-blue");
       const message = customAnalysis.status === 400
-        ? "No pude leer el mensaje o la imagen. Revisa que el texto no esté vacío y que la imagen sea JPEG, PNG o WebP."
-        : "El servicio de análisis no respondió. Intenta de nuevo en unos minutos.";
+        ? t("serviceError.400")
+        : t("serviceError.other");
       whatsappBody.innerHTML = `
         <div class="chat-bubble-bot">
           <p class="fz-16 color-11n mb-2">${message}</p>
-          <p class="fz-16 color-11n mb-3">Mientras tanto: si te piden dinero con prisa o en secreto, cuelga y verifica por otro medio.</p>
-          <button type="button" id="retryAnalysisBtn" class="btn btn-round bg-color-2n px-3 py-1 fz-16 fw-600 text-white">Intentar de nuevo</button>
+          <p class="fz-16 color-11n mb-3">${t("serviceError.meanwhile")}</p>
+          <button type="button" id="retryAnalysisBtn" class="btn btn-round bg-color-2n px-3 py-1 fz-16 fw-600 text-white">${t("serviceError.retry")}</button>
         </div>
       `;
       document.getElementById("retryAnalysisBtn").addEventListener("click", function retryAnalysis() {
@@ -375,18 +567,18 @@
     }
 
     if (state === "empty") {
-      setRiskBadge("Esperando mensaje", "bg-dfl-blue");
+      setRiskBadge(t("empty.badge"), "bg-dfl-blue");
       whatsappBody.innerHTML = `
         <div class="chat-bubble-bot">
-          <p class="fz-18 fw-700 color-1n mb-1">Hola, soy el Guardián de Kanan IA.</p>
+          <p class="fz-18 fw-700 color-1n mb-1">${t("empty.hello")}</p>
           <p class="fz-16 color-11n mb-2">
-            <strong>Antes de empezar:</strong> nunca te pediré datos bancarios, NIP ni contraseñas. Guardo tus mensajes 30 días como máximo, y las capturas de pantalla las leo y las descarto.
+            ${t("empty.before")}
           </p>
           <p class="fz-16 color-11n mb-3">
-            Pega el mensaje que te preocupa o cuéntame qué te dijeron por teléfono. En la app también puedes mandarme una captura de pantalla.
+            ${t("empty.ask")}
           </p>
           <button type="button" id="loadSampleBtn" class="btn btn-round bg-color-2n px-3 py-1 fz-16 fw-600 text-white">
-            Probar con el ejemplo del «nieto»
+            ${t("empty.sample")}
           </button>
         </div>
       `;
@@ -402,18 +594,18 @@
     }
 
     if (state === "error") {
-      setRiskBadge("Datos bancarios detectados", "bg-color-17n");
+      setRiskBadge(t("error.badge"), "bg-color-17n");
       whatsappBody.innerHTML = `
         <div class="pdf-callout pdf-callout-danger my-0">
-          <p class="fz-18 fw-700 color-1n mb-1">Tu mensaje incluye datos bancarios</p>
+          <p class="fz-18 fw-700 color-1n mb-1">${t("error.title")}</p>
           <p class="fz-16 color-11n mb-2">
-            Parece que escribiste un <strong>NIP, una contraseña o un número de tarjeta</strong>. El Guardián no guarda ni analiza claves, y nadie de confianza te las pedirá por mensaje.
+            ${t("error.body")}
           </p>
           <p class="fz-16 color-11n mb-3">
-            Borra esos números y cuéntame solo lo que te pidieron.
+            ${t("error.ask")}
           </p>
           <button type="button" id="sanitizeInputBtn" class="btn btn-round bg-color-1n px-3 py-1 fz-16 fw-600 text-white">
-            Borrar los datos y analizar
+            ${t("error.btn")}
           </button>
         </div>
       `;
@@ -428,26 +620,26 @@
     }
 
     if (state === "partial") {
-      setRiskBadge("Relato incompleto", "bg-color-23", "color-1n");
+      setRiskBadge(t("partial.badge"), "bg-color-23", "color-1n");
       whatsappBody.innerHTML = `
         <div class="chat-bubble-in">
-          <p class="fz-14 fw-700 color-1n mb-1">Mensaje recibido</p>
-          <p class="fz-16 mb-0">«Me marcaron de un número desconocido diciendo que…»</p>
+          <p class="fz-14 fw-700 color-1n mb-1">${t("partial.received")}</p>
+          <p class="fz-16 mb-0">${t("partial.sample")}</p>
         </div>
         <div class="chat-bubble-bot">
-          <p class="fz-18 fw-700 color-1n mb-1">Me falta información para darte un resultado</p>
+          <p class="fz-18 fw-700 color-1n mb-1">${t("partial.title")}</p>
           <p class="fz-16 color-11n mb-2">
-            Ya sé que te llamaron de un número que no conoces. ¿También te pidieron dinero con prisa, que guardaras el secreto o algún código?
+            ${t("partial.body")}
           </p>
           <p class="fz-16 color-11n mb-3">
-            Mientras tanto, <strong>no transfieras dinero y pide la palabra clave «${keyword}»</strong>.
+            ${t("partial.meanwhile", { keyword: keyword })}
           </p>
           <div class="d-flex flex-wrap" style="gap: 8px;">
             <button type="button" id="completePartialBtn" class="btn btn-round bg-color-2n px-3 py-1 fz-16 fw-600 text-white">
-              Completar el relato
+              ${t("partial.complete")}
             </button>
             <a href="tel:089" class="btn btn-round bg-color-1n px-3 py-1 fz-16 fw-600 text-white">
-              Llamar al 089
+              ${t("partial.call089")}
             </a>
           </div>
         </div>
@@ -460,22 +652,22 @@
     }
 
     if (state === "nomatch") {
-      setRiskBadge("Sin coincidencia", "bg-dfl-blue");
+      setRiskBadge(t("nomatch.badge"), "bg-dfl-blue");
       whatsappBody.innerHTML = `
         <div class="chat-bubble-in">
-          <p class="fz-14 fw-700 color-1n mb-1">Mensaje recibido</p>
-          <p class="fz-16 mb-0">«Hola, ¿ya llegaste? Avísame cuando estés en la casa.»</p>
+          <p class="fz-14 fw-700 color-1n mb-1">${t("partial.received")}</p>
+          <p class="fz-16 mb-0">${t("nomatch.sample")}</p>
         </div>
         <div class="chat-bubble-bot">
-          <p class="fz-18 fw-700 color-1n mb-1">No coincide con ninguna modalidad del catálogo</p>
+          <p class="fz-18 fw-700 color-1n mb-1">${t("nomatch.title")}</p>
           <p class="fz-16 color-11n mb-2">
-            No pide dinero, no pide secreto y no dice hablar en nombre de un banco, del gobierno o de un familiar. Prefiero decírtelo así que inventar un patrón que no está.
+            ${t("nomatch.body1")}
           </p>
           <p class="fz-16 color-11n mb-3">
-            Eso no significa que sea seguro: no puedo saber quién lo escribió. Si no reconoces el número, <strong>pregunta quién es antes de responder nada más</strong>, o consúltalo con tu contacto de confianza.
+            ${t("nomatch.body2")}
           </p>
           <button type="button" id="backToResultBtn" class="btn btn-round bg-color-2n px-3 py-1 fz-16 fw-600 text-white">
-            Volver al caso
+            ${t("nomatch.back")}
           </button>
         </div>
       `;
@@ -487,7 +679,7 @@
     }
 
     // Por defecto: state === "success"
-    lastAnalysis = pattern;
+    lastAnalysis = source;
     setRiskBadge(pattern.riskBadge, pattern.riskClass, pattern.riskFg || "text-white");
 
     const signalsHtml = pattern.signals
@@ -500,25 +692,25 @@
         <p class="fz-16 mb-0">«${escapeHtml(pattern.inputMessage)}»</p>
       </div>
       <div class="chat-bubble-bot">
-        ${pattern.isCatalogFallback ? '<p class="fz-14 color-11n mb-2">Sin conexión con el servicio de análisis: este es el resultado de ejemplo del catálogo.</p>' : ""}
-        <p class="fz-16 fw-700 color-1n mb-2">${pattern.isControl ? "Lo que revisé" : "Señales que encontré"}</p>
+        ${pattern.isCatalogFallback ? `<p class="fz-14 color-11n mb-2">${t("success.fallback")}</p>` : ""}
+        <p class="fz-16 fw-700 color-1n mb-2">${pattern.isControl ? t("success.whatIChecked") : t("success.signalsFound")}</p>
         <ul class="signal-list mb-2">${signalsHtml}</ul>
         <p class="fz-16 color-11n mb-2">
-          <strong>${pattern.isControl ? "Por qué parece legítimo:" : "Por qué tener cuidado:"}</strong> ${pattern.explanation}
+          <strong>${pattern.isControl ? t("success.whyLegit") : t("success.whyCareful")}</strong> ${pattern.explanation}
         </p>
         <p class="fz-16 color-15n-dark mb-3">
-          <strong>Qué hacer ahora:</strong> ${pattern.channel}
+          <strong>${t("success.whatNow")}</strong> ${pattern.channel}
         </p>
         <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
           <button type="button" id="callTrustedContactBtn" class="btn btn-round bg-color-2n px-3 py-2">
-            <span class="text-white fz-16 fw-700 text-none">Llamar a mi contacto de confianza</span>
+            <span class="text-white fz-16 fw-700 text-none">${t("success.callTrusted")}</span>
           </button>
           <button type="button" id="falsePositiveBtn" class="btn btn-round bg-white border px-3 py-2">
-            <span class="color-1n fz-14 fw-600 text-none">Esto no es un fraude</span>
+            <span class="color-1n fz-14 fw-600 text-none">${t("success.notFraud")}</span>
           </button>
         </div>
         <div id="trustedActionFeedback" class="mt-2 fz-16 color-1n" aria-live="polite"></div>
-        ${pattern.isApiResult ? '<p class="fz-14 color-11n mt-2 mb-0">Análisis automático. Puede equivocarse: ante la duda, verifica por otro medio.</p>' : ""}
+        ${pattern.isApiResult ? `<p class="fz-14 color-11n mt-2 mb-0">${t("success.autoNote")}</p>` : ""}
       </div>
     `;
 
@@ -528,23 +720,28 @@
 
     if (callTrustedBtn && feedbackEl) {
       callTrustedBtn.addEventListener("click", () => {
-        feedbackEl.innerHTML = `
-          <div class="pdf-callout my-2 py-2">
-            <strong>Llamando a tu contacto de confianza.</strong> Le compartimos un resumen de lo que recibiste. Cuando conteste, pídele la palabra clave: <strong>«${keyword}»</strong>.
-          </div>
-        `;
+        renderFeedback("feedback.calling");
       });
     }
 
     if (falsePositiveBtn && feedbackEl) {
       falsePositiveBtn.addEventListener("click", () => {
-        feedbackEl.innerHTML = `
-          <div class="pdf-callout pdf-callout-amber my-2 py-2">
-            <strong>Corrección registrada.</strong> Gracias. El Guardián nunca bloquea llamadas ni mensajes; tu reporte ayuda al Comité Kanan a reducir las falsas alarmas.
-          </div>
-        `;
+        renderFeedback("feedback.corrected");
       });
     }
+    if (feedback) renderFeedback(feedback);
+  }
+
+  function renderFeedback(key) {
+    const feedbackEl = document.getElementById("trustedActionFeedback");
+    if (!feedbackEl) return;
+    lastRender.feedback = key;
+    const keyword = escapeHtml((familyKeywordInput && familyKeywordInput.value.trim()) || "Xux-Marquesita");
+    feedbackEl.innerHTML = `
+      <div class="pdf-callout${key === "feedback.corrected" ? " pdf-callout-amber" : ""} my-2 py-2">
+        ${t(key, { keyword: keyword })}
+      </div>
+    `;
   }
 
   // Selección de chips de escenario
@@ -590,27 +787,8 @@
   }
 
   function mapApiAnalysis(data, request) {
-    const types = {
-      phishing_logistico: "paquetería falsa",
-      banco: "suplantación de banco",
-      extorsion: "extorsión",
-      empleo: "empleo falso",
-      otro: "otro engaño",
-      no_es_estafa: "sin trampa"
-    };
-    const channels = {
-      extorsion: "Cuelga y no deposites. Si te amenazan o te dicen que tienen a un familiar, marca al 911. Después llama tú a tu familiar al número que ya tenías.",
-      banco: "No des datos ni códigos. Llama a tu banco al número impreso en tu tarjeta. Si ya hubo cargos que no reconoces, acude a la CONDUSEF.",
-      phishing_logistico: "No abras el enlace ni pagues. Si esperas un paquete, revisa el envío en la página oficial de la paquetería.",
-      empleo: "No pagues por un trabajo ni mandes tus documentos. Un empleo real no te cobra por contratarte.",
-      no_es_estafa: "No encontré una trampa, pero el Guardián nunca dice que algo es seguro. Si te piden dinero o datos, verifica por otro medio."
-    };
-    const signalLabels = {
-      urgencia: "Te apura",
-      pide_dinero: "Pide dinero o datos de pago",
-      enlace_enganoso: "Trae un enlace engañoso"
-    };
-    const type = Object.prototype.hasOwnProperty.call(types, data.tipo) ? data.tipo : "otro";
+    const type = Object.prototype.hasOwnProperty.call(I18N.ui.es, "api.type." + data.tipo)
+      ? data.tipo : "otro";
     const isHigh = data.estado === "estafa";
     const isDoubtful = data.estado === "dudoso";
     const indicators = data.indicadores && typeof data.indicadores === "object" ? data.indicadores : {};
@@ -621,33 +799,38 @@
       .sort(function highestFirst(a, b) { return b[1] - a[1]; })
       .map(function signalLabel(entry) {
         const key = entry[0];
-        const label = Object.prototype.hasOwnProperty.call(signalLabels, key)
-          ? signalLabels[key]
+        const label = Object.prototype.hasOwnProperty.call(I18N.ui.es, "api.signal." + key)
+          ? t("api.signal." + key)
           : key.replace(/_/g, " ");
         return escapeHtml(label.charAt(0).toUpperCase() + label.slice(1));
       });
     if (!signals.length) {
       signals.push(isHigh || isDoubtful
-        ? "No hay una sola señal dominante; revisa el mensaje completo"
-        : "No encontré señales fuertes de estafa");
+        ? t("api.noDominant")
+        : t("api.noStrong"));
     }
     const senderData = [];
     if (Array.isArray(data.numeros_reservados)) senderData.push(...data.numeros_reservados);
     if (Array.isArray(data.nombres)) senderData.push(...data.nombres);
-    let explanation = escapeHtml(data.motivo || "");
+    const motivo = data.motivo || "";
+    const translatedMotivo = lang === "yua" ? translateMotivo(motivo) : null;
+    let explanation = escapeHtml(translatedMotivo === null ? motivo : translatedMotivo);
+    if (lang === "yua" && translatedMotivo === null) {
+      explanation += " " + t("success.motivoSpanishNote");
+    }
     if (senderData.length) {
-      explanation += " Datos del remitente que aparecen: " + senderData.map(escapeHtml).join(", ");
+      explanation += " " + t("api.sender") + senderData.map(escapeHtml).join(", ");
     }
     return {
-      title: request.raw ? "Tu mensaje" : "Tu captura de pantalla",
-      inputMessage: request.raw || "Captura de pantalla: " + request.file.name,
-      riskBadge: isHigh ? `Riesgo alto: ${types[type]}` : isDoubtful ? "Dudoso: verifica por otro medio" : "Sin señales claras",
+      title: request.raw ? t("api.titleText") : t("api.titleImage"),
+      inputMessage: request.raw || t("api.imagePrefix") + request.file.name,
+      riskBadge: isHigh ? t("api.badgeHigh", { type: t("api.type." + type) }) : isDoubtful ? t("api.badgeDoubt") : t("api.badgeLow"),
       riskClass: isHigh ? "bg-color-17n" : isDoubtful ? "bg-color-23" : "bg-color-15n-dark",
       riskFg: isDoubtful ? "color-1n" : "text-white",
       isControl: !isHigh && !isDoubtful,
       signals: signals,
       explanation: explanation,
-      channel: channels[type] || "No respondas ni pagues. Verifica por otro medio y consulta a tu contacto de confianza.",
+      channel: t("api.channel." + type),
       isApiResult: true
     };
   }
@@ -680,6 +863,7 @@
 
     const pending = {
       controller: new AbortController(),
+      request: request,
       previousAnalysis: lastAnalysis,
       timeoutId: null
     };
@@ -707,10 +891,10 @@
         throw new Error("La respuesta no es un análisis válido");
       }
       if (activeRequest !== pending) return;
-      const analysis = mapApiAnalysis(data, request);
+      const analysis = { kind: "api", data: data, request: request };
       clearTimeout(pending.timeoutId);
       activeRequest = null;
-      finishThinking("Listo, ya tengo tu resultado.", () => renderSimulatorState("success", analysis));
+      finishThinking(t("thinking.done"), () => renderSimulatorState("success", analysis));
     } catch (error) {
       // Una petición cancelada o sustituida no cambia la pantalla.
       if (activeRequest !== pending) return;
@@ -718,7 +902,8 @@
       activeRequest = null;
       if (request.catalogKey && allowCatalogFallback) {
         finishThinking("", () => renderSimulatorState("success", {
-          ...SCAM_PATTERNS[request.catalogKey],
+          kind: "catalog",
+          key: request.catalogKey,
           isCatalogFallback: true
         }));
       } else {
@@ -751,7 +936,7 @@
   if (familyKeywordInput) {
     familyKeywordInput.addEventListener("input", function updateFamilyKeyword() {
       if (currentUiState === "success" || currentUiState === "partial") {
-        renderSimulatorState(currentUiState, lastAnalysis);
+        renderSimulatorState(currentUiState, lastRender.source, lastRender.feedback);
       }
     });
   }
@@ -764,11 +949,10 @@
       const open = primaryNavList.classList.toggle("mobile-open");
       mobileMenuBtn.setAttribute("aria-expanded", String(open));
     });
-    primaryNavList.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        primaryNavList.classList.remove("mobile-open");
-        mobileMenuBtn.setAttribute("aria-expanded", "false");
-      });
+    primaryNavList.addEventListener("click", function closeMobileMenu(event) {
+      if (!event.target.closest("a")) return;
+      primaryNavList.classList.remove("mobile-open");
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
     });
   }
 
@@ -835,8 +1019,12 @@
     });
   }
 
+  document.querySelectorAll("[data-lang]").forEach(function bindLanguage(btn) {
+    btn.addEventListener("click", function selectLanguage() {
+      changeLanguage(btn.getAttribute("data-lang"));
+    });
+  });
   // Estado inicial desde la URL (?state=loading|empty|partial|error|nomatch|success)
-  const params = new URLSearchParams(window.location.search);
   const initialState = params.get("state");
   const validStates = ["loading", "empty", "partial", "error", "nomatch", "success"];
   if (initialState && validStates.includes(initialState)) {
