@@ -1,6 +1,11 @@
 (function () {
   "use strict";
 
+  const API_URL = "api/analizar.php";
+  const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+  const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const API_TIMEOUT_MS = 45 * 1000;
+
   // === 1. CATÁLOGO DE PATRONES DOCUMENTADOS EN YUCATÁN ===
   const SCAM_PATTERNS = {
     nieto_ia: {
@@ -119,10 +124,13 @@
 
   let currentPatternKey = "nieto_ia";
   let currentUiState = "success";
+  let lastAnalysis = SCAM_PATTERNS.nieto_ia;
+  let activeRequest = null;
 
   const whatsappBody = document.getElementById("whatsappInteractiveBody");
   const simRiskBadge = document.getElementById("simRiskBadge");
   const customScamInput = document.getElementById("customScamInput");
+  const captureInput = document.getElementById("captureInput");
   const familyKeywordInput = document.getElementById("familyKeywordInput");
 
   // Escapa texto escrito por la persona antes de insertarlo como HTML
@@ -140,6 +148,7 @@
   }
 
   function renderSimulatorState(state, customAnalysis) {
+    if (state !== "loading") abortActiveRequest();
     currentUiState = state;
     const keyword = escapeHtml((familyKeywordInput && familyKeywordInput.value.trim()) || "Xux-Marquesita");
     const pattern = customAnalysis || SCAM_PATTERNS[currentPatternKey];
@@ -170,8 +179,36 @@
       `;
       const cancelBtn = document.getElementById("cancelAnalysisBtn");
       if (cancelBtn) {
-        cancelBtn.addEventListener("click", () => renderSimulatorState("success"));
+        cancelBtn.addEventListener("click", cancelAnalysis);
       }
+      return;
+    }
+
+    if (state === "image-error") {
+      setRiskBadge("Revisa la imagen", "bg-color-23", "color-1n");
+      whatsappBody.innerHTML = `
+        <div class="chat-bubble-bot">
+          <p class="fz-16 color-11n mb-0">La imagen debe ser JPEG, PNG o WebP y pesar menos de 8 MB.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (state === "service-error") {
+      setRiskBadge("Sin resultado", "bg-dfl-blue");
+      const message = customAnalysis.status === 400
+        ? "No pude leer el mensaje o la imagen. Revisa que el texto no esté vacío y que la imagen sea JPEG, PNG o WebP."
+        : "El servicio de análisis no respondió. Intenta de nuevo en unos minutos.";
+      whatsappBody.innerHTML = `
+        <div class="chat-bubble-bot">
+          <p class="fz-16 color-11n mb-2">${message}</p>
+          <p class="fz-16 color-11n mb-3">Mientras tanto: si te piden dinero con prisa o en secreto, cuelga y verifica por otro medio.</p>
+          <button type="button" id="retryAnalysisBtn" class="btn btn-round bg-color-2n px-3 py-1 fz-16 fw-600 text-white">Intentar de nuevo</button>
+        </div>
+      `;
+      document.getElementById("retryAnalysisBtn").addEventListener("click", function retryAnalysis() {
+        analyzeWithApi(customAnalysis.request);
+      });
       return;
     }
 
@@ -288,7 +325,8 @@
     }
 
     // Por defecto: state === "success"
-    setRiskBadge(pattern.riskBadge, pattern.riskClass);
+    lastAnalysis = pattern;
+    setRiskBadge(pattern.riskBadge, pattern.riskClass, pattern.riskFg || "text-white");
 
     const signalsHtml = pattern.signals
       .map((s) => `<li class="signal-pill${pattern.isControl ? " signal-pill--ok" : ""}">${s}</li>`)
@@ -300,6 +338,7 @@
         <p class="fz-16 mb-0">«${escapeHtml(pattern.inputMessage)}»</p>
       </div>
       <div class="chat-bubble-bot">
+        ${pattern.isCatalogFallback ? '<p class="fz-14 color-11n mb-2">Sin conexión con el servicio de análisis: este es el resultado de ejemplo del catálogo.</p>' : ""}
         <p class="fz-16 fw-700 color-1n mb-2">${pattern.isControl ? "Lo que revisé" : "Señales que encontré"}</p>
         <ul class="signal-list mb-2">${signalsHtml}</ul>
         <p class="fz-16 color-11n mb-2">
@@ -317,6 +356,7 @@
           </button>
         </div>
         <div id="trustedActionFeedback" class="mt-2 fz-16 color-1n" aria-live="polite"></div>
+        ${pattern.isApiResult ? '<p class="fz-14 color-11n mt-2 mb-0">Análisis automático. Puede equivocarse: ante la duda, verifica por otro medio.</p>' : ""}
       </div>
     `;
 
@@ -356,7 +396,9 @@
         if (customScamInput) {
           customScamInput.value = SCAM_PATTERNS[key].inputMessage;
         }
-        renderSimulatorState("success");
+        if (captureInput) captureInput.value = "";
+        abortActiveRequest();
+        analyzeWithApi({ raw: SCAM_PATTERNS[key].inputMessage, file: null, catalogKey: key });
       }
     });
   });
@@ -365,85 +407,189 @@
   document.querySelectorAll("[data-ui-state]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetState = btn.getAttribute("data-ui-state");
+      abortActiveRequest();
       renderSimulatorState(targetState);
     });
   });
 
-  // Analizar texto libre en el simulador
+  // Conserva los datos enviados para cancelar y reintentar sin cambios.
+  function abortActiveRequest() {
+    if (!activeRequest) return;
+    const request = activeRequest;
+    activeRequest = null;
+    clearTimeout(request.timeoutId);
+    request.controller.abort();
+  }
+
+  function cancelAnalysis() {
+    const previousAnalysis = activeRequest ? activeRequest.previousAnalysis : null;
+    abortActiveRequest();
+    renderSimulatorState("success", previousAnalysis);
+  }
+
+  function mapApiAnalysis(data, request) {
+    const types = {
+      phishing_logistico: "paquetería falsa",
+      banco: "suplantación de banco",
+      extorsion: "extorsión",
+      empleo: "empleo falso",
+      otro: "otro engaño",
+      no_es_estafa: "sin trampa"
+    };
+    const channels = {
+      extorsion: "Cuelga y no deposites. Si te amenazan o te dicen que tienen a un familiar, marca al 911. Después llama tú a tu familiar al número que ya tenías.",
+      banco: "No des datos ni códigos. Llama a tu banco al número impreso en tu tarjeta. Si ya hubo cargos que no reconoces, acude a la CONDUSEF.",
+      phishing_logistico: "No abras el enlace ni pagues. Si esperas un paquete, revisa el envío en la página oficial de la paquetería.",
+      empleo: "No pagues por un trabajo ni mandes tus documentos. Un empleo real no te cobra por contratarte.",
+      no_es_estafa: "No encontré una trampa, pero el Guardián nunca dice que algo es seguro. Si te piden dinero o datos, verifica por otro medio."
+    };
+    const signalLabels = {
+      urgencia: "Te apura",
+      pide_dinero: "Pide dinero o datos de pago",
+      enlace_enganoso: "Trae un enlace engañoso"
+    };
+    const type = Object.prototype.hasOwnProperty.call(types, data.tipo) ? data.tipo : "otro";
+    const isHigh = data.estado === "estafa";
+    const isDoubtful = data.estado === "dudoso";
+    const indicators = data.indicadores && typeof data.indicadores === "object" ? data.indicadores : {};
+    const signals = Object.entries(indicators)
+      .filter(function dominantSignal(entry) {
+        return typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] >= 0.5;
+      })
+      .sort(function highestFirst(a, b) { return b[1] - a[1]; })
+      .map(function signalLabel(entry) {
+        const key = entry[0];
+        const label = Object.prototype.hasOwnProperty.call(signalLabels, key)
+          ? signalLabels[key]
+          : key.replace(/_/g, " ");
+        return escapeHtml(label.charAt(0).toUpperCase() + label.slice(1));
+      });
+    if (!signals.length) {
+      signals.push(isHigh || isDoubtful
+        ? "No hay una sola señal dominante; revisa el mensaje completo"
+        : "No encontré señales fuertes de estafa");
+    }
+    const senderData = [];
+    if (Array.isArray(data.numeros_reservados)) senderData.push(...data.numeros_reservados);
+    if (Array.isArray(data.nombres)) senderData.push(...data.nombres);
+    let explanation = escapeHtml(data.motivo || "");
+    if (senderData.length) {
+      explanation += " Datos del remitente que aparecen: " + senderData.map(escapeHtml).join(", ");
+    }
+    return {
+      title: request.raw ? "Tu mensaje" : "Tu captura de pantalla",
+      inputMessage: request.raw || "Captura de pantalla: " + request.file.name,
+      riskBadge: isHigh ? `Riesgo alto: ${types[type]}` : isDoubtful ? "Dudoso: verifica por otro medio" : "Sin señales claras",
+      riskClass: isHigh ? "bg-color-17n" : isDoubtful ? "bg-color-23" : "bg-color-15n-dark",
+      riskFg: isDoubtful ? "color-1n" : "text-white",
+      isControl: !isHigh && !isDoubtful,
+      signals: signals,
+      explanation: explanation,
+      channel: channels[type] || "No respondas ni pagues. Verifica por otro medio y consulta a tu contacto de confianza.",
+      isApiResult: true
+    };
+  }
+
+  async function analyzeWithApi(savedRequest) {
+    if (activeRequest) return;
+    const request = savedRequest || {
+      raw: customScamInput ? customScamInput.value.trim() : "",
+      file: captureInput && captureInput.files[0] ? captureInput.files[0] : null
+    };
+    const raw = request.raw;
+    const file = request.file;
+    if (!raw && !file) {
+      renderSimulatorState("empty");
+      return;
+    }
+    // Evita enviar un NIP o 16 dígitos de tarjeta.
+    if (/\b\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\b|\bnip\s*[:=]?\s*\d{4}\b/i.test(raw)) {
+      renderSimulatorState("error");
+      return;
+    }
+    if (file && (!ALLOWED_IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES)) {
+      renderSimulatorState("image-error");
+      return;
+    }
+    if (!file && raw.length < 22) {
+      renderSimulatorState("partial");
+      return;
+    }
+
+    const pending = {
+      controller: new AbortController(),
+      previousAnalysis: lastAnalysis,
+      timeoutId: null
+    };
+    activeRequest = pending;
+    renderSimulatorState("loading");
+    pending.timeoutId = setTimeout(function analysisTimeout() {
+      pending.controller.abort();
+    }, API_TIMEOUT_MS);
+    let status = 0;
+    let allowCatalogFallback = true;
+    try {
+      const formData = new FormData();
+      if (raw) formData.append("texto", raw);
+      if (file) formData.append("imagen", file);
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: formData,
+        signal: pending.controller.signal
+      });
+      status = response.status;
+      allowCatalogFallback = status >= 500 && status <= 599;
+      if (!response.ok) throw new Error("El servicio no devolvió un resultado");
+      const data = await response.json();
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw new Error("La respuesta no es un análisis válido");
+      }
+      if (activeRequest !== pending) return;
+      const analysis = mapApiAnalysis(data, request);
+      clearTimeout(pending.timeoutId);
+      activeRequest = null;
+      renderSimulatorState("success", analysis);
+    } catch (error) {
+      // Una petición cancelada o sustituida no cambia la pantalla.
+      if (activeRequest !== pending) return;
+      clearTimeout(pending.timeoutId);
+      activeRequest = null;
+      if (request.catalogKey && allowCatalogFallback) {
+        renderSimulatorState("success", {
+          ...SCAM_PATTERNS[request.catalogKey],
+          isCatalogFallback: true
+        });
+      } else {
+        renderSimulatorState("service-error", { status: status, request: request });
+      }
+    } finally {
+      clearTimeout(pending.timeoutId);
+      if (activeRequest === pending) activeRequest = null;
+    }
+  }
+
   const analyzeScamBtn = document.getElementById("analyzeScamBtn");
   const clearScamBtn = document.getElementById("clearScamBtn");
 
   if (analyzeScamBtn && customScamInput) {
-    analyzeScamBtn.addEventListener("click", () => {
-      const raw = customScamInput.value.trim();
-      if (!raw) {
-        renderSimulatorState("empty");
-        return;
-      }
-      // Detectar si el usuario ingresó un NIP o 16 dígitos de tarjeta
-      if (/\b\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\b|\bnip\s*[:=]?\s*\d{4}\b/i.test(raw)) {
-        renderSimulatorState("error");
-        return;
-      }
-      if (raw.length < 22) {
-        renderSimulatorState("partial");
-        return;
-      }
-
-      const lower = raw.toLowerCase();
-      const detectedSignals = [];
-      if (/(urgente|rápido|ahorita|minutos|inmediato|accidente|hospital|corte)/.test(lower)) {
-        detectedSignals.push("Urgencia o presión de tiempo");
-      }
-      if (/(no le digas|secreto|nadie|no cuelgues|callado)/.test(lower)) {
-        detectedSignals.push("Pide secreto o que no cuelgues");
-      }
-      if (/(dinero|deposita|transfiere|\$|pesos|cuenta|clabe|tarjeta|código|6 dígitos)/.test(lower)) {
-        detectedSignals.push("Pide dinero, una cuenta o un código");
-      }
-      if (/(nieto|hijo|sobrino|familiar|banco|cfe|bienestar|imss|gobierno|policía|premio)/.test(lower)) {
-        detectedSignals.push("Dice ser un familiar o una institución");
-      }
-
-      if (detectedSignals.length === 0) {
-        renderSimulatorState("success", {
-          title: "Tu mensaje",
-          inputMessage: raw,
-          riskBadge: "Verifica por otro medio",
-          riskClass: "bg-color-15n-dark",
-          signals: ["No encontré las frases típicas de una estafa"],
-          explanation:
-            "Aun así, el Guardián nunca dice que algo es seguro: la voz y el remitente se pueden imitar.",
-          channel: "Confirma por otro medio con tu palabra clave familiar o consulta a tu Guardián Kanan.",
-          isControl: true
-        });
-      } else {
-        renderSimulatorState("success", {
-          title: "Tu mensaje",
-          inputMessage: raw,
-          riskBadge: `Riesgo alto: ${detectedSignals.length} ${detectedSignals.length === 1 ? "señal" : "señales"}`,
-          riskClass: "bg-color-17n",
-          signals: detectedSignals,
-          explanation:
-            "Tu mensaje tiene la misma estructura que las estafas documentadas en Mérida: mezcla presión emocional con una petición de dinero o de códigos.",
-          channel: "Cuelga o no contestes el mensaje. Toca el botón verde para llamar a tu contacto de confianza. Si te amenazan, marca al 911.",
-          isControl: false
-        });
-      }
+    analyzeScamBtn.addEventListener("click", function analyzeInput() {
+      analyzeWithApi();
     });
   }
 
-  if (clearScamBtn && customScamInput) {
-    clearScamBtn.addEventListener("click", () => {
-      customScamInput.value = "";
+  if (clearScamBtn) {
+    clearScamBtn.addEventListener("click", function clearAnalysis() {
+      if (customScamInput) customScamInput.value = "";
+      if (captureInput) captureInput.value = "";
+      abortActiveRequest();
       renderSimulatorState("empty");
     });
   }
 
   if (familyKeywordInput) {
-    familyKeywordInput.addEventListener("input", () => {
+    familyKeywordInput.addEventListener("input", function updateFamilyKeyword() {
       if (currentUiState === "success" || currentUiState === "partial") {
-        renderSimulatorState(currentUiState);
+        renderSimulatorState(currentUiState, lastAnalysis);
       }
     });
   }

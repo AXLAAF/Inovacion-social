@@ -14,7 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/img/logo-top.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800;900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800;900&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <link href="css/tokens.css" rel="stylesheet" type="text/css" />
   <link href="css/merida-portal.css" rel="stylesheet" type="text/css" />
@@ -108,7 +108,7 @@
           <header class="band__head">
             <h2 id="titulo-simulador" class="band__title">Pruébalo con un caso real de Yucatán</h2>
             <p class="band__lead">
-              Elige un caso o pega un mensaje que te llegó. El Guardián te muestra las señales de la trampa, te explica por qué y te dice a quién llamar. Es una versión de prueba: los casos son de ejemplo y no se guarda nada de lo que escribas.
+              Elige un caso o pega un mensaje que te llegó, y si quieres agrega una captura. El Guardián lo analiza, te muestra las señales de la trampa y te dice a quién llamar. Es una versión de prueba: lo que mandes se analiza en un servidor del proyecto, así que no escribas tu NIP, contraseñas ni datos de tu tarjeta.
             </p>
           </header>
 
@@ -150,6 +150,12 @@
                     class="w-100 p-2 rounded border fz-16"
                     placeholder="Pega aquí el mensaje sospechoso o cuenta qué te dijeron en la llamada"
                   >Abuela, soy tu nieto, tuve un accidente en carretera, cambié de número. No le digas a mi mamá porque se va a poner mal, necesito que me transfieras $8,200 urgente para el seguro.</textarea>
+
+                  <div class="capture-field mt-2">
+                    <label for="captureInput" class="fz-14 fw-700 color-1n d-block mb-1">Captura de pantalla (opcional)</label>
+                    <input id="captureInput" type="file" accept="image/jpeg,image/png,image/webp" class="fz-14 w-100" aria-describedby="captureHint" />
+                    <p id="captureHint" class="fz-14 color-11n mb-0 mt-1">JPEG, PNG o WebP, hasta 8 MB. Manda solo la parte del mensaje sospechoso, no el chat completo.</p>
+                  </div>
 
                   <div class="d-flex flex-wrap mt-2" style="gap: 8px;">
                     <button id="analyzeScamBtn" type="button" class="btn btn-round bg-color-2n px-3 py-2">
