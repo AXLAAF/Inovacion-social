@@ -60,6 +60,34 @@ body {
   filter: brightness(1.15);
 }
 
+/* Selector de idioma: dos botones pegados, el activo en azul */
+.alert-strip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.lang-switch {
+  display: inline-flex;
+  border: 2px solid var(--cr-1n);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.lang-switch__btn {
+  border: 0;
+  padding: 0.22rem 0.8rem;
+  background-color: transparent;
+  color: var(--cr-1n);
+  font-family: var(--font-sans);
+  font-size: calc(0.82rem * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-switch__btn[aria-pressed="true"] {
+  background-color: var(--cr-1n);
+  color: var(--dfl-white);
+}
+
 /* === Portada: la llamada, marcada === */
 .hero {
   background-color: var(--cr-1n);
@@ -437,9 +465,10 @@ body {
   color: var(--cr-11n);
 }
 .referral--urgent {
-  margin: 0 -1rem;
-  padding-left: 1rem;
-  padding-right: 1rem;
+  /* Sangría negativa menor que el relleno del contenedor (15px) para no desbordar */
+  margin: 0 -0.75rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
   background-color: var(--kanan-danger-soft);
   border-bottom-color: transparent;
 }
@@ -697,6 +726,16 @@ footer.bg-dfl-blue {
   .traits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* === Pantallas medianas: el menú completo cabe sin desbordar === */
+@media (min-width: 992px) and (max-width: 1279px) {
+  .brand-tag .fz-12,
+  .brand-divider { display: none !important; }
+  #logoNav { width: 110px; }
+  .navbar .navbar-brand { gap: 10px; }
+  .nav__link { padding: 0.38rem 0.3rem; }
+  .nav__item { font-size: calc(0.76rem * var(--font-scale)); }
+}
+
 /* === Teléfono: encabezado compacto === */
 @media (max-width: 575px) {
   .brand-tag .fz-12 { display: none; }
@@ -706,7 +745,6 @@ footer.bg-dfl-blue {
   .alert-strip__text { font-size: calc(0.82rem * var(--font-scale)); }
   .alert-strip__btn { padding: 0.25rem 0.8rem; }
   .band { padding: 3.25rem 0; }
-  .referral--urgent { margin: 0 -0.75rem; padding-left: 0.75rem; padding-right: 0.75rem; }
 }
 @media (max-width: 991px) {
   .float-accessibility { bottom: 20px; }
