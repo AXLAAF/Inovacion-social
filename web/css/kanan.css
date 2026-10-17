@@ -600,6 +600,28 @@ body {
   margin-top: 0;
 }
 
+/* === Simulador pensando: orbe de thinking-orbs y mensajes que rotan === */
+.thinking__row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.thinking__orb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+.thinking p {
+  margin-top: 0;
+}
+.thinking__step {
+  min-height: 1.5em;
+  transition: opacity 0.2s ease;
+}
+.thinking__step.is-swapping {
+  opacity: 0;
+}
+
 /* === Pie y botón flotante === */
 footer.bg-dfl-blue {
   margin-top: 0;

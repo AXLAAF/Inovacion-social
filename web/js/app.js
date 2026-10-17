@@ -126,6 +126,18 @@
   let currentUiState = "success";
   let lastAnalysis = SCAM_PATTERNS.nieto_ia;
   let activeRequest = null;
+  let stopThinking = null;
+
+  // Mensajes mientras piensa: cada paso trae su animación de thinking-orbs
+  const THINKING_STEPS = [
+    { orb: "listening", text: "Leyendo tu mensaje…" },
+    { orb: "searching", text: "Buscando señales de urgencia, secreto y dinero…" },
+    { orb: "connecting", text: "Comparando con casos reales de Yucatán…" },
+    { orb: "composing", text: "Preparando qué hacer y a quién llamar…" }
+  ];
+  const THINKING_STEP_MS = 1800;
+  const ORB_SIZE = 64;
+  const ORB_INK = [0, 44, 114]; // azul marino del portal
 
   const whatsappBody = document.getElementById("whatsappInteractiveBody");
   const simRiskBadge = document.getElementById("simRiskBadge");
@@ -147,7 +159,87 @@
     simRiskBadge.className = `risk-badge ${bgClass} ${fgClass}`;
   }
 
+  // Dibuja un cuadro del motor de thinking-orbs con tinta azul sobre fondo claro
+  function paintOrb(ctx, frame) {
+    ctx.clearRect(0, 0, ORB_SIZE, ORB_SIZE);
+    frame.lines.forEach((l) => {
+      ctx.strokeStyle = orbInk(l.white, l.a);
+      ctx.lineWidth = l.w;
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.lineTo(l.x2, l.y2);
+      ctx.stroke();
+    });
+    frame.dots.forEach((d) => {
+      ctx.fillStyle = orbInk(d.white, d.a);
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function orbInk(white, alpha) {
+    // El motor está afinado para tinta gris sobre blanco; se oscurece para el fondo verde claro
+    const w = Math.min(1, Math.max(0, white)) * 0.4;
+    const [r, g, b] = ORB_INK.map((c) => Math.round(c + (255 - c) * w));
+    const a = alpha == null ? 1 : Math.min(1, alpha * 1.5);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  // Corre el orbe y rota los mensajes; devuelve la función que lo detiene
+  function startThinking(canvas, stepEl, steps) {
+    const engine = window.ThinkingOrbsEngine;
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ctx = canvas && engine ? canvas.getContext("2d") : null;
+    if (ctx) {
+      canvas.width = ORB_SIZE * dpr;
+      canvas.height = ORB_SIZE * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    let stepIndex = 0;
+    let rafId = 0;
+    let swapId = 0;
+    const startedAt = performance.now();
+
+    function drawAt(tSec) {
+      if (!ctx) return;
+      const preset = engine.resolvePreset(steps[stepIndex].orb, ORB_SIZE);
+      paintOrb(ctx, engine.MODE_FRAMES[preset.mode](ORB_SIZE, tSec * preset.speed, preset.opts));
+    }
+
+    function tick(now) {
+      if (!document.hidden) drawAt((now - startedAt) / 1000);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function nextStep() {
+      // Después de la primera vuelta repite todo menos "Leyendo"
+      stepIndex = stepIndex + 1 < steps.length ? stepIndex + 1 : 1;
+      stepEl.classList.add("is-swapping");
+      setTimeout(() => {
+        stepEl.textContent = steps[stepIndex].text;
+        stepEl.classList.remove("is-swapping");
+        if (reduceMotion) drawAt(0.6);
+      }, 200);
+    }
+
+    stepEl.textContent = steps[0].text;
+    if (reduceMotion) drawAt(0.6);
+    else rafId = requestAnimationFrame(tick);
+    swapId = setInterval(nextStep, THINKING_STEP_MS);
+
+    return function stop() {
+      cancelAnimationFrame(rafId);
+      clearInterval(swapId);
+    };
+  }
+
   function renderSimulatorState(state, customAnalysis) {
+    if (stopThinking) {
+      stopThinking();
+      stopThinking = null;
+    }
     if (state !== "loading") abortActiveRequest();
     currentUiState = state;
     const keyword = escapeHtml((familyKeywordInput && familyKeywordInput.value.trim()) || "Xux-Marquesita");
@@ -169,14 +261,29 @@
     if (state === "loading") {
       setRiskBadge("Analizando…", "bg-dfl-blue");
       whatsappBody.innerHTML = `
-        <div class="chat-bubble-bot text-center py-4">
-          <p class="fz-18 fw-700 color-1n mb-2">Comparando tu mensaje con el catálogo de Yucatán</p>
-          <p class="fz-16 color-11n mb-3">Busco señales de urgencia, secreto, petición de dinero y suplantación.</p>
-          <button type="button" id="cancelAnalysisBtn" class="btn btn-round bg-color-5n px-3 py-1 fz-16 fw-600 color-1n">
+        <div class="chat-bubble-bot thinking">
+          <div class="thinking__row">
+            <canvas class="thinking__orb" aria-hidden="true"></canvas>
+            <div>
+              <p class="fz-18 fw-700 color-1n mb-1">El Guardián está pensando</p>
+              <p class="thinking__step fz-16 color-11n mb-0" aria-hidden="true"></p>
+              <span class="visually-hidden">Analizando tu mensaje. Toma unos segundos.</span>
+            </div>
+          </div>
+          <button type="button" id="cancelAnalysisBtn" class="btn btn-round bg-color-5n px-3 py-1 fz-16 fw-600 color-1n mt-3">
             Cancelar
           </button>
         </div>
       `;
+      const hasImage = Boolean(captureInput && captureInput.files && captureInput.files.length);
+      const steps = hasImage
+        ? [{ orb: "listening", text: "Leyendo tu captura de pantalla…" }].concat(THINKING_STEPS.slice(1))
+        : THINKING_STEPS;
+      stopThinking = startThinking(
+        whatsappBody.querySelector(".thinking__orb"),
+        whatsappBody.querySelector(".thinking__step"),
+        steps
+      );
       const cancelBtn = document.getElementById("cancelAnalysisBtn");
       if (cancelBtn) {
         cancelBtn.addEventListener("click", cancelAnalysis);
