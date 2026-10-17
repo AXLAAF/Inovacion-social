@@ -152,12 +152,14 @@ body {
   border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 .hero__title {
+  /* Fuente de rótulo urbano: condensada y negra, se lee como un aviso */
   margin: 0;
-  max-width: 18ch;
-  font-size: calc(clamp(1.9rem, 1.3rem + 2.2vw, 3rem) * var(--font-scale));
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  max-width: 22ch;
+  font-family: "Big Shoulders Display", var(--font-sans);
+  font-size: calc(clamp(2.7rem, 1.6rem + 3.8vw, 4.8rem) * var(--font-scale));
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.005em;
   color: var(--dfl-white);
   text-wrap: balance;
 }
@@ -199,6 +201,7 @@ body {
 /* === Secciones === */
 .band {
   padding: 4.5rem 0;
+  font-size: calc(1.06rem * var(--font-scale));
 }
 .band--soft {
   background-color: var(--cr-6n);
@@ -261,43 +264,6 @@ body {
   line-height: 1.35;
   color: var(--cr-1n);
   text-wrap: pretty;
-}
-
-/* === Tabla de datos === */
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-  font-size: calc(1rem * var(--font-scale));
-}
-.data-table th {
-  padding: 0 1rem 0.6rem 0;
-  border-bottom: 2px solid var(--cr-1n);
-  text-align: left;
-  font-family: var(--font-sans);
-  font-size: calc(0.82rem * var(--font-scale));
-  font-weight: 600;
-  color: var(--dfl-gray);
-}
-.data-table td {
-  padding: 0.8rem 1rem 0.8rem 0;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: top;
-  color: var(--cr-11n);
-}
-.data-table td.num {
-  font-weight: 700;
-  color: var(--cr-1n);
-}
-.data-table td:last-child {
-  color: var(--dfl-gray);
-}
-.data-table--split td:last-child {
-  color: var(--cr-11n);
 }
 
 /* === Componentes del programa === */
@@ -480,34 +446,6 @@ body {
   text-decoration: none;
 }
 
-/* === Talleres por nivel === */
-.levels {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-.level {
-  padding: 1.25rem 0;
-  border-top: 1px solid var(--rule);
-}
-.level__name {
-  margin: 0;
-  font-size: calc(1.25rem * var(--font-scale));
-  font-weight: 700;
-  color: var(--cr-1n);
-}
-.level__meta {
-  margin: 0.15rem 0 0.85rem;
-  font-size: calc(0.92rem * var(--font-scale));
-  font-weight: 600;
-  color: var(--kanan-teal);
-}
-.level p:not(.level__meta) {
-  margin: 0 0 0.6rem;
-  line-height: 1.5;
-  color: var(--cr-11n);
-}
-
 /* === Ética: ocho límites === */
 .limits {
   display: grid;
@@ -528,61 +466,66 @@ body {
   color: var(--cr-11n);
 }
 
-/* === Costos: la comparación === */
-.compare {
-  margin: 0 0 2.5rem;
-  max-width: 56rem;
+/* === Pasos grandes: "Cuelga, verifica y avisa" === */
+.route-steps--big li {
+  padding-left: 4rem;
+  padding-bottom: 1.75rem;
 }
-.compare__row {
-  display: grid;
-  /* La barra mide en proporción a $8,200; la cifra va pegada a su barra */
-  grid-template-columns: calc((100% - 7rem) * var(--p)) auto 1fr;
-  gap: 0.35rem 0.85rem;
-  align-items: center;
-  margin-bottom: 1.25rem;
+.route-steps--big li::before {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: calc(1.2rem * var(--font-scale));
 }
-.compare__label {
-  grid-column: 1 / -1;
-  font-weight: 600;
+.route-steps--big li::after {
+  left: calc(1.375rem - 1px);
+  top: 2.75rem;
+}
+.route-steps--big strong {
+  font-size: calc(1.45rem * var(--font-scale));
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+.route-steps--big span {
+  font-size: calc(1.08rem * var(--font-scale));
+}
+
+/* Lista simple con raya fina */
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: var(--measure);
+}
+.plain-list li {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--rule);
+  line-height: 1.5;
   color: var(--cr-11n);
 }
-.compare__bar {
-  height: 1.6rem;
-  min-width: 0.5rem;
-  border-radius: 3px;
-  transform-origin: left center;
+.plain-list li:last-child {
+  border-bottom: 1px solid var(--rule);
 }
-.compare__row--loss .compare__bar { background-color: var(--cr-17n); }
-.compare__row--kanan .compare__bar { background-color: var(--cr-2n); }
-.compare__value {
-  font-family: var(--font-sans);
-  font-size: calc(1.5rem * var(--font-scale));
-  font-weight: 800;
-  color: var(--cr-1n);
-  font-variant-numeric: tabular-nums;
-}
-.compare figcaption {
-  font-size: calc(0.88rem * var(--font-scale));
-  color: var(--dfl-gray);
-}
-.cost-facts {
+
+/* Dos consejos para la familia */
+.tips {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 2rem;
-  max-width: 56rem;
-  padding-top: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
   border-top: 1px solid var(--rule);
 }
-.cost-facts dt {
-  font-size: calc(0.9rem * var(--font-scale));
-  color: var(--dfl-gray);
-}
-.cost-facts dd {
-  font-family: var(--font-sans);
+.tip__title {
+  margin: 0 0 0.5rem;
   font-size: calc(1.2rem * var(--font-scale));
   font-weight: 700;
   color: var(--cr-1n);
-  font-variant-numeric: tabular-nums;
+}
+.tip p {
+  margin: 0;
+  max-width: 60ch;
+  line-height: 1.6;
+  color: var(--cr-11n);
 }
 
 /* === Modal de tres pasos === */
@@ -664,19 +607,19 @@ footer.bg-dfl-blue {
 @media (min-width: 768px) {
   .pieces,
   .limits,
+  .tips,
   .traits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .role { grid-template-columns: 15rem minmax(0, 1fr); }
-  .cost-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .referral { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; }
 }
 @media (min-width: 992px) {
   .hero { padding: 5rem 0 5rem; }
-  .hero__body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .hero__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+  .hero__title { grid-column: 1 / -1; }
   .band { padding: 6rem 0; }
   .route-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; }
   .route-steps li::after { display: none; }
   .traits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.5rem; }
 }
 
 /* === Teléfono: encabezado compacto === */
