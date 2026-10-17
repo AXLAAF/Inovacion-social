@@ -32,6 +32,16 @@ En Yucatán el fraude creció **143 % en un año** y el **82 % de los casos ocur
 
 ---
 
+## Documento del equipo
+
+**Cuadernillo de trabajo — Mesa 10:** [Mesa_10.docx en Google Docs](https://docs.google.com/document/d/1eK7y-yd3G3sWQwsawPV2OJAj4mq1mjMe/edit?pli=1)
+
+Contiene las cinco fases del Laboratorio: inmersión, focalización, producción, validación y presentación. **La Fase 4 incluye el registro de las dos pruebas del prompt y la matriz de evaluación**, que son los documentos que este repositorio complementa.
+
+Los integrantes: María Libertad García Meneses · Fernando Ceballos Palma · Jose Samuel Blanco Cervera · Axel Adolfo Caro Morales · Alex Novelo Fuentes · Samuel Diaz Rios · Martin Vazquez · Lina Aurora Ceballos Palma · Carlos Alberto Castañeda Benítez.
+
+---
+
 ## La web
 
 La carpeta [`web/`](web/) tiene la página de la propuesta: el simulador del Guardián y el contenido de estos documentos. Es HTML, CSS y JavaScript sin compilación; basta abrir `web/index.html` en el navegador.
