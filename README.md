@@ -27,6 +27,8 @@ En Yucatán el fraude creció **143 % en un año** y el **82 % de los casos ocur
 | [12 - Talleres escolares y cómo funciona la IA](docs/12%20-%20Talleres%20escolares%20y%20cómo%20funciona%20la%20IA.md) | Los tres talleres escolares por nivel, el funcionamiento completo del Guardián y el mapa de derivación a instituciones |
 | [13 - Uso ético y moral de la IA](docs/13%20-%20Uso%20ético%20y%20moral%20de%20la%20IA.md) | Marco ético: ocho límites absolutos, formación ética por nivel y los cuatro riesgos morales del programa |
 | [15 - Mapa de dependencias institucionales](docs/15%20-%20Mapa%20de%20dependencias%20institucionales.md) | Qué hace cada institución con qué facultades, y por qué el DIF y la Policía no son los operadores |
+| [17 - Política pública (prevención social)](docs/17%20-%20Pol%C3%ADtica%20p%C3%BAblica%20%28prevenci%C3%B3n%20social%29.md) | La ley estatal que abarca el proyecto completo, con el artículo 18 verificado y la política enunciada en seis puntos |
+| [18 - Fase 3 (ficha de insumos)](docs/18%20-%20Fase%203%20%28ficha%20de%20insumos%29.md) | El documento adjunto de la validación: ficha integral de insumos y matriz de criterios, con los siete pendientes de corroboración |
 
 ---
 
