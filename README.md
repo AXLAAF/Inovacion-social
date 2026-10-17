@@ -32,6 +32,14 @@ En Yucatán el fraude creció **143 % en un año** y el **82 % de los casos ocur
 
 ---
 
+## La web
+
+La carpeta [`web/`](web/) tiene la página de la propuesta: el simulador del Guardián y el contenido de estos documentos. Es HTML, CSS y JavaScript sin compilación; basta abrir `web/index.html` en el navegador.
+
+Publicada en [kanan.skaar.com.mx](https://kanan.skaar.com.mx).
+
+---
+
 ## Tres decisiones que conviene conocer
 
 **1. El Guardián no vive en WhatsApp.** Meta lo prohíbe como producto principal desde el enero de 2026. La app y la web no tienen ese límite, y el número de WhatsApp queda atendido por personas del DIF y la Policía Municipal.
