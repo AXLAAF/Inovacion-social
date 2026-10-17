@@ -4,7 +4,7 @@ Integración de la propuesta «Kanan IA — Guardianes contra la estafa digital�
 
 > [!warning] Momento y origen
 > Redactado el **sábado 17 de octubre de 2026, 10:05**, en fase de producción.
-> La propuesta «Kanan IA» proviene de el PDF original (no incluido en el repositorio), marcada como *propuesta de mesa de trabajo, 17 de octubre de 2026*. Este documento asume que ambas líneas se presentan juntas.
+> La propuesta «Kanan IA» parte de un documento de mesa de trabajo del 17 de octubre de 2026, no incluido en este repositorio. Este documento asume que ambas líneas se presentan juntas.
 
 ---
 
@@ -239,7 +239,6 @@ El marco completo está en [[13 - Uso ético y moral de la IA]]. Lo esencial:
 
 **La corrección que hay que sostener:** el asistente **no es anónimo por definición**. Recibe números y mensajes. Se minimizan los datos y se retienen 30 días, pero prometer anonimato sería mentirle a la persona.
 
-
 ## Nota sobre lo que no se integró
 
 - **El nombre «Escudo Mérida» desaparece.** Si se presenta Kanan IA, el asistente se llama Kanan o «¿Es real?». Dos nombres para lo mismo confunde al jurado.
@@ -247,9 +246,4 @@ El marco completo está en [[13 - Uso ético y moral de la IA]]. Lo esencial:
 
 ## Notas relacionadas
 
-* el PDF original (no incluido en el repositorio) — la propuesta original completa
-* [[09 - Escudo Mérida (plan de ejecución)]] — el plan de ejecución que se reorienta hacia aquí
-* [[08 - Escudo Mérida (evaluación)]] — las fuentes y el análisis de colisión con CONDUSEF
-* [[10 - Comparación y aterrizaje]] — la comparación con el mapa de calor
 * [[13 - Uso ético y moral de la IA]] — el marco de uso ético y moral
-* [[Índice]]

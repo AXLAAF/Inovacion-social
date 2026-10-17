@@ -270,4 +270,3 @@ Ese es el uso ético y moral de la IA en este programa. No es un anexo de cumpli
 * [[11 - Kanan IA + Escudo (integración)]] — integración y límites técnicos
 * [[12 - Talleres escolares y cómo funciona la IA]] — talleres y funcionamiento de la IA
 * [[13 - Uso ético y moral de la IA]] — este marco
-* [[Índice]]

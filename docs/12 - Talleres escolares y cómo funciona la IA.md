@@ -4,7 +4,7 @@ Dos aclaraciones que hay que tener resueltas antes de las 15:00: los talleres en
 
 > [!warning] Momento
 > Redactado el **sábado 17 de octubre de 2026, 11:12**, en fase de producción.
-> Complementa a [[11 - Kanan IA + Escudo (integración)]]. El PDF original está en `el PDF original (no incluido en el repositorio)`.
+> Complementa a [[11 - Kanan IA + Escudo (integración)]].
 
 ---
 
@@ -405,11 +405,7 @@ Esa diferencia evita el daño más grave del programa, que es la hipersospecha: 
 > [!important] Por qué esto cierra el documento
 > Una IA que identifica mentiras puede usarse para defender a la gente o para controlarla. La diferencia no está en el modelo: está en para qué se usa, quién decide y qué pasa cuando falla. **La formación ética es la parte del programa que responde a eso.**
 
-
 ## Notas relacionadas
 
 * [[11 - Kanan IA + Escudo (integración)]] — la integración con el PDF original
-* [[09 - Escudo Mérida (plan de ejecución)]] — el plan de ejecución que se reorienta aquí
-* [[08 - Escudo Mérida (evaluación)]] — las fuentes y el análisis de colisión con CONDUSEF
 * [[13 - Uso ético y moral de la IA]] — el marco de uso ético y moral
-* [[Índice]]

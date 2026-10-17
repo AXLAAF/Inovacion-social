@@ -3,7 +3,7 @@
 Documento de síntesis de la propuesta presentada en el Tercer Laboratorio de Innovación Social de Mérida, 17 de octubre de 2026. Es la nota que resume las demás: si solo se lee una, es esta.
 
 > [!info] Qué es este documento
-> Reúne lo esencial de las tres líneas de trabajo: la propuesta original, la integración con el asistente diseñado, los talleres escolares y el marco de uso ético. El detalle largo está en las notas enlazadas al final, y el entregable en PDF en `Kanan IA propuesta final.pdf` (no incluido en el repositorio).
+> Reúne lo esencial de las tres líneas de trabajo: la propuesta original, la integración con el asistente diseñado, los talleres escolares y el marco de uso ético. El detalle largo está en las notas enlazadas al final.
 
 ---
 
@@ -354,6 +354,3 @@ No es lo mismo ir en blanco que llegar con el caso identificado:
 * [[11 - Kanan IA + Escudo (integración)]] — la integración con el asistente diseñado
 * [[12 - Talleres escolares y cómo funciona la IA]] — los talleres por nivel y el funcionamiento de la IA
 * [[13 - Uso ético y moral de la IA]] — el marco ético completo
-* `Kanan IA propuesta final.pdf` (no incluido en el repositorio) — el entregable en PDF, 21 páginas
-* [[03 - Estrategia de Propuesta]] — cómo estructurar el pitch y qué evalúa un jurado
-* [[Índice]]

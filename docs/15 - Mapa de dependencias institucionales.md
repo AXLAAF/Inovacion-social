@@ -238,4 +238,3 @@ DIF                            ← red social
 * [[14 - Kanan IA propuesta final]] — la síntesis que se corrige con esta nota
 * [[13 - Uso ético y moral de la IA]] — los límites que se mantienen
 * [[11 - Kanan IA + Escudo (integración)]] — la integración
-* [[Índice]]
