@@ -3,13 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="theme-color" content="#002c72" />
   <meta name="author" content="Equipo Kanan IA, Tercer Laboratorio de Innovación Social de Mérida" />
-  <meta name="description" content="Kanan IA entrena a 300 personas mayores de Mérida para reconocer estafas y deja funcionando el Guardián, un agente de IA en app y web que revisa capturas, textos y mensajes y dice a dónde acudir." />
+  <meta name="description" content="Una víctima de fraude pierde $8,200 en promedio. Kanan IA prepara a 300 personas mayores de Mérida por $1,000 cada una, con el DIF y la Policía Municipal y sin crear oficinas nuevas." />
   <meta property="og:title" content="Kanan IA: guardianes contra la estafa digital" />
   <meta property="og:type" content="website" />
-  <meta property="og:description" content="Programa municipal de 12 meses y $300,000 MXN para Mérida: simulador de estafas, el Guardián en app y web, jóvenes guardianes y alertas por colonia." />
+  <meta property="og:description" content="Una víctima pierde $8,200 en promedio. Prepararla cuesta $1,000. Programa municipal de 12 meses para Mérida." />
   <title>Kanan IA: guardianes contra la estafa digital</title>
 
   <link rel="icon" type="image/svg+xml" href="assets/img/logo-top.svg" />
@@ -19,10 +18,11 @@
 
   <link href="css/tokens.css" rel="stylesheet" type="text/css" />
   <link href="css/merida-portal.css" rel="stylesheet" type="text/css" />
+  <link href="css/kanan.css" rel="stylesheet" type="text/css" />
 </head>
 
-<body class="bg-color-2n">
-  <div class="bg-color-5n page">
+<body>
+  <div class="page">
 
     <!-- ================= ENCABEZADO ================= -->
     <header class="sticky-top w-100">
@@ -54,7 +54,6 @@
         </div>
       </nav>
 
-      <!-- Barra verde: aviso de emergencia -->
       <div class="gradient-nav">
         <div class="container">
           <div class="alert-strip">
@@ -71,68 +70,48 @@
 
     <main id="content">
 
-      <!-- ================= PORTADA ================= -->
-      <div id="top" class="w-100 bg-irow-1">
-        <div class="container py-4">
-          <div class="border rounded bg-white hero-card">
-            <div class="hero-grid">
-              <div>
-                <h1 class="hero-title">La voz ya no es evidencia. Solo el patrón lo es.</h1>
-                <p class="hero-lead">
-                  Con unos tres segundos de audio se puede clonar la voz de un nieto. Kanan IA entrena a 300 personas mayores de Mérida para reconocer la trampa, y deja funcionando el Guardián: un agente de inteligencia artificial que revisa capturas, textos y mensajes reenviados, y te dice a dónde acudir.
-                </p>
-                <div class="d-flex flex-wrap" style="gap: 10px;">
-                  <a href="#guardian" class="btn btn-round bg-color-1n px-4 py-2">
-                    <span class="text-white fz-16 fw-600 text-none">Probar el Guardián</span>
-                  </a>
-                  <a href="#a-donde-acudir" class="btn btn-round bg-color-2n px-4 py-2">
-                    <span class="text-white fz-16 fw-600 text-none">A dónde acudir</span>
-                  </a>
-                </div>
-              </div>
+      <!-- ================= PORTADA: LA LLAMADA ================= -->
+      <section id="top" class="hero" aria-labelledby="titulo-portada">
+        <div class="container">
+          <figure class="call">
+            <blockquote class="call__text">
+              <p>«Abuela, <mark class="sig sig--vinculo">soy tu nieto</mark>. Tuve un accidente y cambié de número. <mark class="sig sig--secreto">No le digas a mi mamá</mark>. Necesito que me <mark class="sig sig--dinero">transfieras $8,200</mark> <mark class="sig sig--urgencia">ahora</mark>.»</p>
+            </blockquote>
+            <figcaption class="call__caption">
+              <ul class="sig-legend" aria-label="Las cuatro piezas del engaño en esta llamada">
+                <li class="sig-legend__item sig-legend__item--vinculo">Vínculo</li>
+                <li class="sig-legend__item sig-legend__item--secreto">Secreto</li>
+                <li class="sig-legend__item sig-legend__item--dinero">Dinero</li>
+                <li class="sig-legend__item sig-legend__item--urgencia">Urgencia</li>
+              </ul>
+              <p>Llamada de ejemplo con la modalidad «nieto» con voz clonada, documentada en Yucatán. Para clonar una voz bastan unos 3 segundos de audio.</p>
+            </figcaption>
+          </figure>
 
-              <aside class="ficha" aria-labelledby="fichaTitle">
-                <h2 id="fichaTitle" class="ficha__title">El programa en breve</h2>
-                <dl class="ficha__list">
-                  <div>
-                    <dt>Personas mayores</dt>
-                    <dd>300, en cinco grupos de 60</dd>
-                  </div>
-                  <div>
-                    <dt>Duración</dt>
-                    <dd>12 meses</dd>
-                  </div>
-                  <div>
-                    <dt>Presupuesto</dt>
-                    <dd>$300,000 MXN, unos $1,000 por persona</dd>
-                  </div>
-                  <div>
-                    <dt>Lo encabezan</dt>
-                    <dd>El DIF y la Policía Municipal</dd>
-                  </div>
-                  <div>
-                    <dt>Objetivo global</dt>
-                    <dd>ODS 16: paz, justicia e instituciones sólidas</dd>
-                  </div>
-                </dl>
-                <p class="ficha__note">Propuesta para el Tercer Laboratorio de Innovación Social de Mérida, 2026.</p>
-              </aside>
+          <div class="hero__body">
+            <h1 id="titulo-portada" class="hero__title">Una víctima pierde $8,200 en promedio. Prepararla cuesta $1,000.</h1>
+            <div>
+              <p class="hero__lead">
+                Kanan IA prepara a 300 personas mayores de Mérida para reconocer la trampa antes de pagar, y deja funcionando el Guardián, un agente de IA que revisa cualquier mensaje sospechoso. Doce meses, $300,000 y ninguna oficina nueva.
+              </p>
+              <div class="hero__actions">
+                <a href="#guardian" class="btn-solid">Probar el Guardián</a>
+                <a href="#costos" class="btn-line">Ver lo que cuesta</a>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- ================= SIMULADOR DEL GUARDIÁN ================= -->
-      <section id="guardian" class="container mb-4" aria-labelledby="titulo-simulador">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <div class="d-flex flex-wrap justify-content-between align-items-center mb-2" style="gap: 8px;">
-            <h2 id="titulo-simulador" class="kanan-section-title mb-0">Prueba el Guardián</h2>
-            <span class="fz-14 fw-600 color-15n-dark">Nunca pide NIP, contraseñas ni datos bancarios.</span>
-          </div>
-
-          <p class="section-lead">
-            Elige un caso documentado en Yucatán o pega un mensaje que hayas recibido. El Guardián busca las cuatro piezas del engaño (urgencia, secreto, dinero y una autoridad o un familiar), explica lo que encontró y te dice qué hacer. Es un prototipo: los casos están simulados.
-          </p>
+      <section id="guardian" class="band band--soft" aria-labelledby="titulo-simulador">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-simulador" class="band__title">Así responde el Guardián a un caso real</h2>
+            <p class="band__lead">
+              Elige un caso documentado en Yucatán o pega un mensaje. El Guardián marca las mismas cuatro piezas de la llamada de arriba, explica por qué es una trampa y dice a dónde acudir. Es un prototipo: los casos están simulados, y nunca pide NIP, contraseñas ni datos bancarios.
+            </p>
+          </header>
 
           <div class="simulador-shell">
             <div class="mb-3">
@@ -225,15 +204,17 @@
       </section>
 
       <!-- ================= EL PROBLEMA ================= -->
-      <section id="problema" class="container mb-4" aria-labelledby="titulo-problema">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <h2 id="titulo-problema" class="kanan-section-title">En Mérida, el delito que domina es el engaño</h2>
-          <p class="section-lead">
-            Yucatán tiene menos víctimas de delito que el promedio nacional y, aun así, ocupa el quinto lugar del país en fraude. No es un municipio inseguro: es un municipio donde el engaño es el delito que más crece, y va dirigido sobre todo a las personas mayores.
-          </p>
+      <section id="problema" class="band" aria-labelledby="titulo-problema">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-problema" class="band__title">El fraude creció 143&nbsp;% en un año en Yucatán</h2>
+            <p class="band__lead">
+              Yucatán tiene menos víctimas de delito que el promedio del país y aun así es quinto lugar nacional en fraude. El 82&nbsp;% de los expedientes de la CONDUSEF en el estado son de Mérida, y más del 98&nbsp;% de los fraudes nunca se denuncia, así que el problema casi no aparece en las cifras de seguridad.
+            </p>
+          </header>
 
-          <div class="table-responsive">
-            <table class="kanan-table">
+          <div class="table-wrap">
+            <table class="data-table">
               <caption class="visually-hidden">Cifras del fraude en Yucatán y Mérida</caption>
               <thead>
                 <tr>
@@ -244,101 +225,97 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>Víctimas de delito por cada 100 mil habitantes</td>
-                  <td>18,634 en Yucatán; 23,473 en el país</td>
+                  <td>Fraudes por cada 100 mil habitantes</td>
+                  <td class="num">9,894, quinto lugar nacional</td>
                   <td>INEGI, ENVIPE 2026</td>
                 </tr>
                 <tr>
-                  <td><strong>Fraudes por cada 100 mil habitantes</strong></td>
-                  <td><strong>9,894, quinto lugar nacional</strong></td>
-                  <td>ENVIPE 2026</td>
+                  <td>Víctimas de delito por cada 100 mil habitantes</td>
+                  <td class="num">18,634 en Yucatán; 23,473 en el país</td>
+                  <td>INEGI, ENVIPE 2026</td>
                 </tr>
                 <tr>
-                  <td><strong>Fraudes que no se denuncian</strong></td>
-                  <td><strong>Más del 98 %</strong></td>
-                  <td>SSP Yucatán</td>
-                </tr>
-                <tr>
-                  <td><strong>Crecimiento del fraude en un año</strong></td>
-                  <td><strong>143 %</strong></td>
+                  <td>Crecimiento del fraude en un año</td>
+                  <td class="num">143&nbsp;%</td>
                   <td>SESNSP</td>
                 </tr>
                 <tr>
+                  <td>Fraudes que no se denuncian</td>
+                  <td class="num">Más del 98&nbsp;%</td>
+                  <td>SSP Yucatán</td>
+                </tr>
+                <tr>
                   <td>Expedientes de la CONDUSEF en el estado que son de Mérida</td>
-                  <td>82.1 %</td>
+                  <td class="num">82.1&nbsp;%</td>
                   <td>CONDUSEF, primer semestre de 2026</td>
                 </tr>
                 <tr>
                   <td>Reclamaciones a la CONDUSEF por posible fraude</td>
-                  <td>28.8 %</td>
+                  <td class="num">28.8&nbsp;%</td>
                   <td>CONDUSEF</td>
                 </tr>
                 <tr>
                   <td>Pérdida promedio por víctima</td>
-                  <td>$8,200 MXN (cifra nacional)</td>
+                  <td class="num">$8,200 MXN (cifra nacional)</td>
                   <td>INEGI, ENVIPE 2024</td>
                 </tr>
                 <tr>
-                  <td><strong>Audio necesario para clonar una voz con IA</strong></td>
-                  <td><strong>Unos 3 segundos</strong></td>
+                  <td>Audio necesario para clonar una voz con IA</td>
+                  <td class="num">Unos 3 segundos</td>
                   <td>CONDUSEF</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div class="pdf-callout prose mb-0">
-            <p class="fz-18 fw-700 color-1n mb-1">Lo que cambió con la inteligencia artificial</p>
-            <p class="mb-0">
-              Hasta hace poco, el consejo era desconfiar de las voces desconocidas. Hoy la llamada puede llegar desde el número del nieto, con su nombre y su forma de hablar. Reconocer la voz ya no protege a nadie; reconocer el patrón, sí.
-            </p>
-          </div>
+          <p class="pull">
+            Hasta hace poco bastaba con desconfiar de una voz desconocida. Hoy la voz es la del nieto. La voz ya no es evidencia; solo el patrón lo es.
+          </p>
         </div>
       </section>
 
       <!-- ================= EL PROGRAMA ================= -->
-      <section id="programa" class="container mb-4" aria-labelledby="titulo-programa">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <h2 id="titulo-programa" class="kanan-section-title">Cuatro piezas, un año y ninguna estructura nueva</h2>
-          <p class="section-lead">
-            Kanan IA es un programa municipal de doce meses. Entrena a 300 personas mayores y deja funcionando un agente de IA abierto a toda la ciudad, aunque nadie haya pasado por un taller. Se monta sobre lo que el Ayuntamiento ya tiene: Vecinos Vigilantes y el sistema de cuidados.
-          </p>
+      <section id="programa" class="band band--canvas" aria-labelledby="titulo-programa">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-programa" class="band__title">Cero oficinas nuevas. Cuatro instituciones que ya existen.</h2>
+            <p class="band__lead">
+              Kanan IA es un programa de doce meses que se monta sobre Vecinos Vigilantes y el sistema de cuidados. Entrena a 300 personas mayores y deja un agente de IA abierto a toda la ciudad, aunque nadie haya pasado por un taller.
+            </p>
+          </header>
 
-          <div class="piece-grid">
+          <dl class="pieces">
             <div class="piece">
-              <h3 class="piece__title">Simulador Kanan</h3>
-              <p>En talleres con tablets, las personas mayores enfrentan casos reales de Mérida: secuestro virtual, falso empleado del banco, «nieto» con voz clonada, WhatsApp robado y falso cobro de la CFE. La IA explica las señales y lo que convenía hacer. Son cuatro sesiones y un refuerzo.</p>
+              <dt>Simulador Kanan</dt>
+              <dd>En talleres con tablets, las personas mayores enfrentan casos reales de Mérida: secuestro virtual, falso empleado del banco, «nieto» con voz clonada, WhatsApp robado y falso cobro de la CFE. Son cuatro sesiones y un refuerzo.</dd>
             </div>
             <div class="piece">
-              <h3 class="piece__title">El Guardián</h3>
-              <p>Un agente de IA en app móvil y página web, entrenado con ocho modalidades de estafa y con casos de Yucatán. Recibe una captura, un texto copiado o un mensaje reenviado, y devuelve el nivel de riesgo, las señales, qué hacer y a dónde acudir. Nunca llama a nadie: solo responde.</p>
+              <dt>El Guardián</dt>
+              <dd>Un agente de IA en app y página web, entrenado con ocho modalidades de estafa y casos de Yucatán. Recibe una captura, un texto o un mensaje reenviado y devuelve el riesgo, las señales y a dónde acudir. Nunca llama a nadie.</dd>
             </div>
             <div class="piece">
-              <h3 class="piece__title">Guardianes Kanan</h3>
-              <p>Jóvenes de servicio social que acompañan a diez personas mayores cada uno. Cada familia acuerda una palabra clave y recibe una tarjeta con el protocolo de tres pasos: colgar, verificar por otro medio y avisar.</p>
+              <dt>Guardianes Kanan</dt>
+              <dd>Jóvenes de servicio social que acompañan a diez personas mayores cada uno. Cada familia acuerda una palabra clave y recibe una tarjeta con tres pasos: colgar, verificar por otro medio y avisar.</dd>
             </div>
             <div class="piece">
-              <h3 class="piece__title">Alertas por colonia</h3>
-              <p>La red de Vecinos Vigilantes reporta las modalidades activas, por ejemplo: «esta semana hay llamadas de falso cobro de la CFE en tu zona». Se publican por zona amplia, nunca por domicilio ni por persona.</p>
+              <dt>Alertas por colonia</dt>
+              <dd>Vecinos Vigilantes reporta las modalidades activas, por ejemplo «esta semana hay llamadas de falso cobro de la CFE en tu zona». Se publican por zona amplia, nunca por domicilio ni por persona.</dd>
             </div>
-          </div>
+          </dl>
 
-          <h3 class="kanan-subtitle">Quién hace qué</h3>
-          <p class="prose">
-            Kanan IA no le pide a ninguna institución una facultad que no tiene. El DIF y la Policía Municipal encabezan el programa, pero ninguno de los dos puede investigar un fraude ni devolver dinero, y el programa no se lo pide.
-          </p>
-          <dl class="role-list">
+          <h3 class="band__subtitle">Cada institución hace solo lo que ya le toca</h3>
+          <dl class="roles">
             <div class="role">
               <dt>DIF</dt>
-              <dd>Da acceso a las personas mayores a través de sus clubes y sedes, presta los espacios para los talleres y absorbe el programa a partir del segundo año.</dd>
+              <dd>Da acceso a las personas mayores por sus clubes y sedes, presta los espacios para los talleres y absorbe el programa a partir del segundo año.</dd>
             </div>
             <div class="role">
               <dt>Policía Municipal</dt>
-              <dd>Aporta la cobertura territorial y la red de Vecinos Vigilantes. Junto con el DIF, atiende con personas el número de WhatsApp del programa.</dd>
+              <dd>Aporta la cobertura territorial y la red de Vecinos Vigilantes. Con el DIF, atiende con personas el número de WhatsApp del programa.</dd>
             </div>
             <div class="role">
               <dt>Fiscalía General del Estado</dt>
-              <dd>Es la única que investiga, a través de su Unidad de Delitos Informáticos y Cibernéticos. Esa unidad ya asesora a víctimas y da pláticas en escuelas.</dd>
+              <dd>Es la única que investiga, por su Unidad de Delitos Informáticos y Cibernéticos, que ya asesora a víctimas y da pláticas en escuelas.</dd>
             </div>
             <div class="role">
               <dt>CONDUSEF</dt>
@@ -346,105 +323,73 @@
             </div>
           </dl>
 
-          <div class="pdf-callout prose mb-0">
-            <p class="mb-0">
-              <strong>El Guardián no sustituye a la Fiscalía: la prepara.</strong> Para respaldar una denuncia, la Fiscalía pide la captura de la conversación, el número telefónico y el número de cuenta. Es justo lo que el Guardián recibe y ordena, así que la persona llega con su caso armado.
-            </p>
-          </div>
+          <p class="pull">
+            El Guardián no sustituye a la Fiscalía: la prepara. La víctima llega con la captura, el número y la cuenta, que es justo la evidencia que la Fiscalía pide.
+          </p>
         </div>
       </section>
 
-      <!-- ================= CÓMO FUNCIONA EL GUARDIÁN ================= -->
-      <section id="como-funciona" class="container mb-4" aria-labelledby="titulo-funciona">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <h2 id="titulo-funciona" class="kanan-section-title">La persona no describe el mensaje: lo muestra</h2>
-          <p class="section-lead">
-            El Guardián es un agente de IA entrenado con casos reales de estafa. Quien recibe un mensaje sospechoso no tiene que redactar nada ni llenar un formulario: manda una captura de pantalla, copia el texto o reenvía el mensaje. Basta un toque, y no hace falta saber escribir.
-          </p>
+      <!-- ================= CÓMO FUNCIONA ================= -->
+      <section id="como-funciona" class="band" aria-labelledby="titulo-funciona">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-funciona" class="band__title">La persona no escribe nada: manda una captura</h2>
+            <p class="band__lead">
+              Quien recibe un mensaje sospechoso no tiene que describirlo ni llenar un formulario. Manda una captura de pantalla, copia el texto o reenvía el mensaje. Basta un toque, y no hace falta saber escribir.
+            </p>
+          </header>
 
           <ol class="route-steps">
-            <li>
-              <strong>Llega la estafa</strong>
-              <span>Un mensaje, una llamada o una visita sospechosa.</span>
-            </li>
-            <li>
-              <strong>La persona lo manda</strong>
-              <span>Una captura, el texto copiado o el mensaje reenviado.</span>
-            </li>
-            <li>
-              <strong>El Guardián lo lee</strong>
-              <span>Saca el texto de la imagen y ve quién lo envió y a qué hora.</span>
-            </li>
-            <li>
-              <strong>Lo compara</strong>
-              <span>Con las ocho modalidades del catálogo y los casos de Yucatán.</span>
-            </li>
-            <li>
-              <strong>Responde</strong>
-              <span>Nivel de riesgo, señales, qué hacer y a dónde acudir.</span>
-            </li>
-            <li>
-              <strong>La persona decide</strong>
-              <span>Con letra grande, sin tecnicismos y con los números a la mano.</span>
-            </li>
+            <li><strong>Llega la estafa</strong><span>Un mensaje, una llamada o una visita sospechosa.</span></li>
+            <li><strong>La persona lo manda</strong><span>Una captura, el texto copiado o el mensaje reenviado.</span></li>
+            <li><strong>El Guardián lo lee</strong><span>Saca el texto de la imagen y ve quién lo envió y a qué hora.</span></li>
+            <li><strong>Lo compara</strong><span>Con las ocho modalidades del catálogo y los casos de Yucatán.</span></li>
+            <li><strong>Responde</strong><span>Nivel de riesgo, señales, qué hacer y a dónde acudir.</span></li>
+            <li><strong>La persona decide</strong><span>Con letra grande, sin tecnicismos y con los números a la mano.</span></li>
           </ol>
 
-          <h3 class="kanan-subtitle">Dónde está</h3>
-          <div class="table-responsive">
-            <table class="kanan-table">
-              <caption class="visually-hidden">Canales del Guardián</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Canal</th>
-                  <th scope="col">Para quién es</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>App móvil</strong></td>
-                  <td>Para quien tiene celular, aunque no lo use con soltura.</td>
-                </tr>
-                <tr>
-                  <td><strong>Página web</strong></td>
-                  <td>Para quien usa computadora, tiene un celular viejo o no quiere instalar nada.</td>
-                </tr>
-                <tr>
-                  <td><strong>WhatsApp</strong></td>
-                  <td>Un número municipal que atienden personas del DIF y de la Policía Municipal, no el agente. Ahí se reportan casos y llegan las alertas por colonia.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="prose">
-            El agente no está en WhatsApp porque, desde enero de 2026, Meta prohíbe que un asistente de IA sea el producto principal en su plataforma, y un detector de estafas lo sería. Meterlo pondría en riesgo el número municipal. La decisión deja al servicio más firme: si una empresa privada cambia sus reglas, el Guardián sigue funcionando.
-          </p>
-
-          <h3 class="kanan-subtitle">Las cuatro piezas de un engaño</h3>
-          <dl class="trait-list">
-            <div class="trait">
-              <dt>Urgencia</dt>
-              <dd>«Necesito el dinero ahora», «apúrate, que se acaba el plazo».</dd>
+          <h3 class="band__subtitle">Las cuatro piezas que busca</h3>
+          <dl class="traits">
+            <div class="trait trait--vinculo">
+              <dt>Vínculo o autoridad</dt>
+              <dd>Dice ser un familiar, el banco o el gobierno.</dd>
             </div>
-            <div class="trait">
+            <div class="trait trait--secreto">
               <dt>Secreto</dt>
               <dd>«No le digas a nadie», «esto queda entre nosotros».</dd>
             </div>
-            <div class="trait">
+            <div class="trait trait--dinero">
               <dt>Dinero</dt>
               <dd>Un pago por adelantado, una transferencia, una «liberación de cuenta».</dd>
             </div>
-            <div class="trait">
-              <dt>Autoridad o vínculo</dt>
-              <dd>Dice hablar en nombre del banco o del gobierno, o ser un familiar.</dd>
+            <div class="trait trait--urgencia">
+              <dt>Urgencia</dt>
+              <dd>«Necesito el dinero ahora», «se cierra en 30 minutos».</dd>
             </div>
           </dl>
           <p class="prose">
-            Todas las modalidades documentadas combinan algunas de estas cuatro piezas. El catálogo también registra las señales que descartan el riesgo, para no alarmar a nadie por un mensaje legítimo. Y si un relato no se parece a ninguna modalidad, el Guardián lo dice en lugar de inventar un patrón.
+            Todas las modalidades documentadas combinan algunas de estas piezas. El catálogo también registra lo que descarta el riesgo, para no alarmar a nadie por un mensaje legítimo, y si un relato no se parece a ninguna modalidad, el Guardián lo dice en lugar de inventar un patrón.
           </p>
 
-          <h3 class="kanan-subtitle">Lo que hace y lo que no</h3>
-          <div class="table-responsive">
-            <table class="kanan-table merida-navy-table">
+          <h3 class="band__subtitle">Dónde está</h3>
+          <dl class="roles">
+            <div class="role">
+              <dt>App móvil</dt>
+              <dd>Para quien tiene celular, aunque no lo use con soltura.</dd>
+            </div>
+            <div class="role">
+              <dt>Página web</dt>
+              <dd>Para quien usa computadora, tiene un celular viejo o no quiere instalar nada.</dd>
+            </div>
+            <div class="role">
+              <dt>WhatsApp</dt>
+              <dd>Un número municipal que atienden personas del DIF y de la Policía Municipal, no el agente. Meta prohíbe desde enero de 2026 que un asistente de IA sea el producto principal en WhatsApp, y el número municipal no puede arriesgarse a un bloqueo.</dd>
+            </div>
+          </dl>
+
+          <h3 class="band__subtitle">Lo que hace y lo que no</h3>
+          <div class="table-wrap">
+            <table class="data-table data-table--split">
               <caption class="visually-hidden">Alcance del Guardián</caption>
               <thead>
                 <tr>
@@ -453,46 +398,29 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Compara el mensaje con las ocho modalidades</td>
-                  <td><strong>Dice si un número es real o falso</strong></td>
-                </tr>
-                <tr>
-                  <td>Saca el texto de una captura de pantalla</td>
-                  <td>Consulta listas de números reportados</td>
-                </tr>
-                <tr>
-                  <td>Lee en la captura quién envió el mensaje</td>
-                  <td><strong>Sabe si la persona de la foto es quien dice ser</strong></td>
-                </tr>
-                <tr>
-                  <td>Señala las piezas del engaño que aparecen</td>
-                  <td>Llama a alguien por su cuenta</td>
-                </tr>
-                <tr>
-                  <td>Explica en palabras sencillas por qué es peligroso</td>
-                  <td>Pide datos bancarios</td>
-                </tr>
+                <tr><td>Compara el mensaje con las ocho modalidades</td><td>Dice si un número es real o falso</td></tr>
+                <tr><td>Saca el texto de una captura de pantalla</td><td>Consulta listas de números reportados</td></tr>
+                <tr><td>Lee en la captura quién envió el mensaje</td><td>Sabe si la persona de la foto es quien dice ser</td></tr>
+                <tr><td>Señala las piezas del engaño que aparecen</td><td>Llama a alguien por su cuenta</td></tr>
+                <tr><td>Explica en palabras sencillas por qué es peligroso</td><td>Pide datos bancarios</td></tr>
               </tbody>
             </table>
           </div>
-
-          <div class="pdf-callout pdf-callout-amber prose mb-0">
-            <p class="fz-18 fw-700 color-1n mb-1">Ver más no es saber más</p>
-            <p class="mb-0">
-              Una captura muestra quién escribió y cuándo, pero no confirma que esa persona sea quien dice ser. Por eso el Guardián nunca responde «es seguro» y siempre termina con «verifica por otro medio».
-            </p>
-          </div>
+          <p class="prose note">
+            Una captura muestra quién escribió y cuándo, pero no confirma que esa persona sea quien dice ser. Por eso el Guardián nunca responde «es seguro» y siempre termina con «verifica por otro medio».
+          </p>
         </div>
       </section>
 
       <!-- ================= A DÓNDE ACUDIR ================= -->
-      <section id="a-donde-acudir" class="container mb-4" aria-labelledby="titulo-acudir">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <h2 id="titulo-acudir" class="kanan-section-title">A dónde acudir según lo que te pasó</h2>
-          <p class="section-lead">
-            El Guardián reconoce el patrón, pero no resuelve el caso: ninguna IA puede perseguir a un estafador ni devolver un peso. Por eso su última pantalla es un mapa. Tú decides a quién llamar, y llegas con el caso ya identificado.
-          </p>
+      <section id="a-donde-acudir" class="band band--canvas" aria-labelledby="titulo-acudir">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-acudir" class="band__title">Ninguna IA recupera $8,200. Esta dice quién sí puede.</h2>
+            <p class="band__lead">
+              El Guardián reconoce el patrón, pero no resuelve el caso: ninguna IA persigue a un estafador ni devuelve un peso. Por eso su última pantalla es un mapa. La persona decide a quién llamar y llega con el caso ya identificado.
+            </p>
+          </header>
 
           <ul class="referral-list">
             <li class="referral referral--urgent">
@@ -536,108 +464,74 @@
               <p class="referral__what">Te contesta una persona, no un programa.</p>
             </li>
           </ul>
-
-          <p class="prose fz-16 color-11n mb-0">
-            Para denunciar de forma anónima, marca el <a href="tel:089" class="fw-700 color-1n">089</a>.
-          </p>
+          <p class="prose">Para denunciar de forma anónima, marca el <a href="tel:089" class="text-link">089</a>.</p>
         </div>
       </section>
 
       <!-- ================= ESCUELAS ================= -->
-      <section id="escuelas" class="container mb-4" aria-labelledby="titulo-escuelas">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <h2 id="titulo-escuelas" class="kanan-section-title">La difusión no es publicidad: es dejar un número guardado</h2>
-          <p class="section-lead">
-            Un joven por aula deja el contacto guardado en su familia, y cuando su tía recibe la llamada, ya sabe a quién escribir. Los talleres escolares duran 40 minutos, tratan un solo tema y terminan en una sola acción. El maestro no da una clase: entrega una tarjeta y un número.
-          </p>
+      <section id="escuelas" class="band" aria-labelledby="titulo-escuelas">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-escuelas" class="band__title">Un joven por aula, 40 minutos y un número guardado en casa</h2>
+            <p class="band__lead">
+              La difusión no es publicidad: es dejar un número guardado. El maestro no da una clase, entrega una tarjeta y un número, y cuando la tía del alumno recibe la llamada, ya sabe a quién escribir.
+            </p>
+          </header>
 
-          <div class="level-grid">
+          <div class="levels">
             <div class="level">
               <h3 class="level__name">Primaria</h3>
-              <p class="level__age">De 6 a 12 años. «La regla de los tres No»</p>
+              <p class="level__meta">De 6 a 12 años. «La regla de los tres No»</p>
               <p><strong>Aprende</strong> que nadie le pide su tarjeta, su NIP ni su contraseña: ni su mamá, ni el banco, ni el gobierno.</p>
-              <p class="mb-0"><strong>Se lleva</strong> una tarjeta con la regla para una persona mayor de su familia.</p>
+              <p><strong>Se lleva</strong> una tarjeta con la regla para una persona mayor de su familia.</p>
             </div>
             <div class="level">
               <h3 class="level__name">Secundaria</h3>
-              <p class="level__age">De 12 a 15 años. «¿Esto es real?»</p>
+              <p class="level__meta">De 12 a 15 años. «¿Esto es real?»</p>
               <p><strong>Aprende</strong> a encontrar las cuatro piezas del engaño en cinco mensajes reales de Mérida, y que la estafa es ingeniería, no ignorancia de la víctima.</p>
-              <p class="mb-0"><strong>Se lleva</strong> la palabra clave que acordó su familia.</p>
+              <p><strong>Se lleva</strong> la palabra clave que acordó su familia.</p>
             </div>
             <div class="level">
               <h3 class="level__name">Preparatoria</h3>
-              <p class="level__age">De 15 a 18 años. «Ser guardián»</p>
-              <p><strong>Aprende</strong> qué cambió con la clonación de voz, el protocolo de tres pasos y cuándo escalar. También los límites de su papel: no pide datos, no entra a cuentas y no denuncia por otros.</p>
-              <p class="mb-0"><strong>Se lleva</strong> un papel, un protocolo y tres números: 911, 089 y CONDUSEF. De aquí salen los Guardianes Kanan.</p>
+              <p class="level__meta">De 15 a 18 años. «Ser guardián»</p>
+              <p><strong>Aprende</strong> qué cambió con la clonación de voz, el protocolo de tres pasos, cuándo escalar y los límites de su papel: no pide datos, no entra a cuentas y no denuncia por otros.</p>
+              <p><strong>Se lleva</strong> un papel y tres números: 911, 089 y CONDUSEF. De aquí salen los Guardianes Kanan.</p>
             </div>
           </div>
 
-          <p class="prose">
-            La primaria siembra la advertencia, la secundaria enseña a reconocer el patrón y la preparatoria forma a quienes sostienen el programa. En los tres niveles se repite el mismo mensaje: no es «desconfía», es «verifica».
+          <p class="pull">
+            El presupuesto compra profundidad; los talleres compran alcance. En Mérida viven casi 140,000 personas mayores, y el mismo taller, sin el simulador, se da sin costo en escuelas, centros de salud, unidades de medicina familiar y comisarías.
           </p>
-
-          <div class="pdf-callout prose mb-0">
-            <p class="fz-18 fw-700 color-1n mb-1">El presupuesto compra profundidad; los talleres compran alcance</p>
-            <p class="mb-0">
-              En Mérida viven casi 140,000 personas mayores, y más del 98 % de los fraudes no se denuncia. El mismo taller, sin la parte del simulador, se da sin costo en escuelas, centros de salud, unidades de medicina familiar y comisarías. Solo necesita una hora de clase y una tarjeta.
-            </p>
-          </div>
         </div>
       </section>
 
       <!-- ================= ÉTICA ================= -->
-      <section id="etica" class="container mb-4" aria-labelledby="titulo-etica">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <h2 id="titulo-etica" class="kanan-section-title">Más elementos para decidir, nunca menos</h2>
-          <p class="section-lead">
-            Una IA que identifica mentiras puede servir para defender a la gente o para controlarla. La diferencia no está en el modelo, sino en quién decide. Por eso estas reglas no son un anexo: son la condición para que el Guardián exista.
-          </p>
+      <section id="etica" class="band band--canvas" aria-labelledby="titulo-etica">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-etica" class="band__title">«¿Y si la IA se equivoca?» Lo peor que pasa es que alguien verifique dos veces.</h2>
+            <p class="band__lead">
+              El Guardián nunca mueve dinero, nunca bloquea y nunca denuncia. Para que un error hiciera daño, tendría que convencer a alguien de bajar la guardia, y el programa entero enseña lo contrario: no es «desconfía», es «verifica».
+            </p>
+          </header>
 
-          <blockquote class="rule-quote">
-            Si una función le quita una decisión a una persona, no entra.
-          </blockquote>
-
-          <h3 class="kanan-subtitle">Ocho límites que no se cruzan</h3>
-          <dl class="limit-list">
-            <div class="limit">
-              <dt>No bloquea</dt>
-              <dd>Ni llamadas, ni enlaces, ni tarjetas. Bloquear le quitaría la decisión a la persona.</dd>
-            </div>
-            <div class="limit">
-              <dt>No denuncia</dt>
-              <dd>Denunciar es un acto legal y le corresponde a quien sufrió el daño.</dd>
-            </div>
-            <div class="limit">
-              <dt>No señala</dt>
-              <dd>No marca negocios, personas ni colonias como «de estafadores». Eso sería difamación.</dd>
-            </div>
-            <div class="limit">
-              <dt>No pide datos bancarios</dt>
-              <dd>Ni NIP ni contraseñas. Una herramienta que pide claves deja de proteger.</dd>
-            </div>
-            <div class="limit">
-              <dt>No clona voces reales</dt>
-              <dd>El simulador usa voces sintéticas o de voluntarios que firmaron su consentimiento.</dd>
-            </div>
-            <div class="limit">
-              <dt>No guarda las capturas</dt>
-              <dd>Una captura puede traer fotos y datos de otras personas. Se procesa y se descarta.</dd>
-            </div>
-            <div class="limit">
-              <dt>No rastrea a quien lo usa</dt>
-              <dd>La web no usa cookies de seguimiento y la app pide solo los permisos que necesita.</dd>
-            </div>
-            <div class="limit">
-              <dt>No vive en WhatsApp</dt>
-              <dd>Ese número lo atienden personas, para no arriesgarlo a un bloqueo.</dd>
-            </div>
+          <h3 class="band__subtitle">Ocho límites que no se cruzan</h3>
+          <dl class="limits">
+            <div class="limit"><dt>No bloquea</dt><dd>Ni llamadas, ni enlaces, ni tarjetas. Esa decisión es de la persona.</dd></div>
+            <div class="limit"><dt>No denuncia</dt><dd>Denunciar es un acto legal y le corresponde a quien sufrió el daño.</dd></div>
+            <div class="limit"><dt>No señala</dt><dd>No marca negocios, personas ni colonias como «de estafadores». Eso sería difamación.</dd></div>
+            <div class="limit"><dt>No pide datos bancarios</dt><dd>Ni NIP ni contraseñas. Una herramienta que pide claves deja de proteger.</dd></div>
+            <div class="limit"><dt>No clona voces reales</dt><dd>El simulador usa voces sintéticas o de voluntarios que firmaron su consentimiento.</dd></div>
+            <div class="limit"><dt>No guarda las capturas</dt><dd>Una captura puede traer datos de otras personas. Se procesa y se descarta.</dd></div>
+            <div class="limit"><dt>No rastrea a quien lo usa</dt><dd>La web no usa cookies de seguimiento y la app pide solo los permisos que necesita.</dd></div>
+            <div class="limit"><dt>No vive en WhatsApp</dt><dd>Ese número lo atienden personas, para no arriesgarlo a un bloqueo.</dd></div>
           </dl>
 
-          <h3 class="kanan-subtitle">Los riesgos que el programa asume</h3>
-          <dl class="role-list">
+          <h3 class="band__subtitle">Los riesgos que el programa asume</h3>
+          <dl class="roles">
             <div class="role">
               <dt>Que la gente desconfíe de todo</dt>
-              <dd>Si alguien deja de contestar las llamadas legítimas del banco, de la CFE o de su familia, el daño sería peor que el que se quiere evitar. Por eso el programa mide también cuántos mensajes legítimos se rechazan.</dd>
+              <dd>Si alguien deja de contestar las llamadas legítimas del banco, de la CFE o de su familia, el daño sería peor que el que se quiere evitar. Por eso también se mide cuántos mensajes legítimos se rechazan.</dd>
             </div>
             <div class="role">
               <dt>Que las alertas se vuelvan vigilancia</dt>
@@ -645,51 +539,53 @@
             </div>
             <div class="role">
               <dt>Que la familia lo use para controlar</dt>
-              <dd>El guardián no tiene acceso a cuentas, y el consentimiento es de la persona mayor, no de sus familiares. Hay un código de conducta y un protocolo contra el abuso patrimonial.</dd>
+              <dd>El guardián no tiene acceso a cuentas y el consentimiento es de la persona mayor, no de sus familiares. Hay un código de conducta y un protocolo contra el abuso patrimonial.</dd>
             </div>
             <div class="role">
               <dt>Que los datos se usen para otra cosa</dt>
-              <dd>Los mensajes se guardan 30 días como máximo y no se usan para entrenar modelos de terceros. No se promete anonimato, porque el sistema recibe números y mensajes.</dd>
+              <dd>Los mensajes se guardan 30 días como máximo y no entrenan modelos de terceros. No se promete anonimato, porque el sistema recibe números y mensajes.</dd>
             </div>
           </dl>
-
-          <p class="prose mb-0">
-            El Comité Kanan vigila que el programa funcione bien. Lo forman dos personas mayores y dos guardianes, además del DIF y la Policía Municipal.
+          <p class="prose">
+            Lo supervisa el Comité Kanan: dos personas mayores y dos guardianes, además del DIF y la Policía Municipal.
           </p>
         </div>
       </section>
 
       <!-- ================= COSTOS ================= -->
-      <section id="costos" class="container mb-4" aria-labelledby="titulo-costos">
-        <div class="border rounded bg-white px-3 py-4 section-card">
-          <h2 id="titulo-costos" class="kanan-section-title">Lo que cuesta y de dónde sale</h2>
+      <section id="costos" class="band" aria-labelledby="titulo-costos">
+        <div class="container">
+          <header class="band__head">
+            <h2 id="titulo-costos" class="band__title">$1,000 por persona, contra $8,200 que pierde una víctima</h2>
+            <p class="band__lead">
+              La tecnología es una cuarta parte del gasto; el resto llega a las personas. El segundo año cuesta unos $244,000, que el DIF puede absorber.
+            </p>
+          </header>
 
-          <dl class="cost-list">
-            <div>
-              <dt>Total en 12 meses</dt>
-              <dd>$300,000 MXN</dd>
+          <figure class="compare">
+            <div class="compare__row compare__row--loss" style="--p: 1;">
+              <span class="compare__label">Pierde una víctima de fraude, en promedio</span>
+              <span class="compare__bar" aria-hidden="true"></span>
+              <span class="compare__value">$8,200</span>
             </div>
-            <div>
-              <dt>Por persona</dt>
-              <dd>$1,000</dd>
+            <div class="compare__row compare__row--kanan" style="--p: 0.122;">
+              <span class="compare__label">Cuesta preparar a una persona con Kanan IA</span>
+              <span class="compare__bar" aria-hidden="true"></span>
+              <span class="compare__value">$1,000</span>
             </div>
-            <div>
-              <dt>Por mes</dt>
-              <dd>$25,000</dd>
-            </div>
-            <div>
-              <dt>Tecnología</dt>
-              <dd>$75,000, el 25 %</dd>
-            </div>
+            <figcaption>Pérdida promedio: INEGI, ENVIPE 2024, cifra nacional. Costo por persona: $300,000 entre 300 personas.</figcaption>
+          </figure>
+
+          <dl class="cost-facts">
+            <div><dt>Total en 12 meses</dt><dd>$300,000</dd></div>
+            <div><dt>Por mes</dt><dd>$25,000</dd></div>
+            <div><dt>Tecnología</dt><dd>$75,000, el 25&nbsp;%</dd></div>
+            <div><dt>Segundo año</dt><dd>Unos $244,000</dd></div>
           </dl>
 
+          <h3 class="band__subtitle">De dónde sale y con qué se alinea</h3>
           <p class="prose">
-            La tecnología es una cuarta parte del gasto; el resto llega a las personas. El segundo año cuesta unos $244,000, que el DIF puede absorber. El dinero puede venir del presupuesto del DIF y de prevención del delito, del FORTAMUN y de aportaciones en especie de bancos y universidades.
-          </p>
-
-          <h3 class="kanan-subtitle">Con qué se alinea</h3>
-          <p class="prose mb-0">
-            Su eje principal es el Objetivo de Desarrollo Sostenible 16, paz, justicia e instituciones sólidas, en sus metas 16.1, 16.3, 16.6 y 16.7. Como metas secundarias, la 4.4, la 10.2 y la 17.17. En lo local, se apoya en cuatro de los seis ejes del Plan Municipal de Desarrollo 2024–2027.
+            El dinero puede venir del presupuesto del DIF y de prevención del delito, del FORTAMUN y de aportaciones en especie de bancos y universidades. El programa se apoya en cuatro de los seis ejes del Plan Municipal de Desarrollo 2024–2027 y responde al Objetivo de Desarrollo Sostenible 16, paz, justicia e instituciones sólidas, en sus metas 16.1, 16.3, 16.6 y 16.7.
           </p>
         </div>
       </section>
@@ -706,24 +602,13 @@
           </button>
         </div>
         <ol class="protocol-steps">
-          <li>
-            <strong>Cuelga</strong>
-            <span>Aunque la voz suene igual a la de tu familiar. Nadie de confianza se enoja porque cuelgues.</span>
-          </li>
-          <li>
-            <strong>Verifica por otro medio</strong>
-            <span>Llama tú al número que ya tenías guardado y pide la palabra clave familiar.</span>
-          </li>
-          <li>
-            <strong>Avisa</strong>
-            <span>Cuéntale a tu contacto de confianza o a tu Guardián Kanan lo que pasó.</span>
-          </li>
+          <li><strong>Cuelga</strong><span>Aunque la voz suene igual a la de tu familiar. Nadie de confianza se enoja porque cuelgues.</span></li>
+          <li><strong>Verifica por otro medio</strong><span>Llama tú al número que ya tenías guardado y pide la palabra clave familiar.</span></li>
+          <li><strong>Avisa</strong><span>Cuéntale a tu contacto de confianza o a tu Guardián Kanan lo que pasó.</span></li>
         </ol>
-        <div class="pdf-callout pdf-callout-danger mb-0">
-          <p class="fz-16 mb-0">
-            Si te amenazan o te dicen que tienen a un familiar, marca el <a href="tel:911" class="fw-700 color-1n">911</a>. Para denunciar de forma anónima, el <a href="tel:089" class="fw-700 color-1n">089</a>.
-          </p>
-        </div>
+        <p class="protocol-alert">
+          Si te amenazan o te dicen que tienen a un familiar, marca el <a href="tel:911">911</a>. Para denunciar de forma anónima, el <a href="tel:089">089</a>.
+        </p>
       </div>
     </div>
 
@@ -760,22 +645,7 @@
       <button id="floatA11yBtn" class="float-accessibility" type="button" title="Tamaño de letra y contraste" aria-label="Accesibilidad" aria-expanded="false" aria-controls="a11yPanel">
         <img class="w-100" src="assets/img/ico-accesibilidad.svg" alt="" />
       </button>
-
-      <a class="float-apps" href="#guardian" title="Probar el Guardián" aria-label="Ir al simulador del Guardián">
-        <span class="fz-18 fw-700 text-white">IA</span>
-      </a>
     </footer>
-
-    <div class="w-100 gradient-nav-footer">
-      <div class="container py-2">
-        <ul class="footer-links">
-          <li><a class="nav__link-s" href="#guardian"><span>Probar el Guardián</span></a></li>
-          <li><a class="nav__link-s" href="#a-donde-acudir"><span>A dónde acudir</span></a></li>
-          <li><a class="nav__link-s" href="#escuelas"><span>Talleres escolares</span></a></li>
-          <li><a class="nav__link-s" href="#etica"><span>Uso ético</span></a></li>
-        </ul>
-      </div>
-    </div>
 
   </div>
 
