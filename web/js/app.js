@@ -229,10 +229,65 @@
     else rafId = requestAnimationFrame(tick);
     swapId = setInterval(nextStep, THINKING_STEP_MS);
 
-    return function stop() {
+    function stop() {
       cancelAnimationFrame(rafId);
       clearInterval(swapId);
+    }
+    // Deja de rotar mensajes y muestra el cierre; el orbe sigue hasta que se desvanece
+    stop.settle = function settle(text) {
+      clearInterval(swapId);
+      stepEl.classList.remove("is-swapping");
+      stepEl.textContent = text;
     };
+    return stop;
+  }
+
+  const SETTLE_MS = 450;
+  const FADE_MS = 300;
+  const ENTER_MS = 1300;
+  let enterTimer = 0;
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  // Cierre del "pensando": mensaje final, la burbuja se desvanece y luego aparece el resultado
+  function finishThinking(doneText, showResult) {
+    const thinkingEl = whatsappBody.querySelector(".thinking");
+    if (!thinkingEl || prefersReducedMotion()) {
+      showResult();
+      return;
+    }
+    if (stopThinking && stopThinking.settle && doneText) {
+      stopThinking.settle(doneText);
+      thinkingEl.querySelector(".thinking__title").textContent = "El Guardián terminó de revisar";
+    }
+    // Ya no hay nada que cancelar
+    thinkingEl.classList.add("is-settled");
+    setTimeout(() => {
+      if (!document.body.contains(thinkingEl)) return;
+      thinkingEl.classList.add("is-done");
+      setTimeout(() => {
+        // Si mientras tanto se pidió otro análisis, no se pisa la pantalla
+        if (!document.body.contains(thinkingEl)) return;
+        showResult();
+        playEntrance();
+      }, FADE_MS);
+    }, doneText ? SETTLE_MS : 0);
+  }
+
+  // Entrada escalonada del resultado; la clase se quita para no repetirla al re-renderizar
+  function playEntrance() {
+    clearTimeout(enterTimer);
+    whatsappBody.classList.remove("is-entering");
+    simRiskBadge.classList.remove("is-entering");
+    void whatsappBody.offsetWidth;
+    whatsappBody.classList.add("is-entering");
+    simRiskBadge.classList.add("is-entering");
+    enterTimer = setTimeout(() => {
+      whatsappBody.classList.remove("is-entering");
+      simRiskBadge.classList.remove("is-entering");
+    }, ENTER_MS);
   }
 
   function renderSimulatorState(state, customAnalysis) {
@@ -265,7 +320,7 @@
           <div class="thinking__row">
             <canvas class="thinking__orb" aria-hidden="true"></canvas>
             <div>
-              <p class="fz-18 fw-700 color-1n mb-1">El Guardián está pensando</p>
+              <p class="thinking__title fz-18 fw-700 color-1n mb-1">El Guardián está pensando</p>
               <p class="thinking__step fz-16 color-11n mb-0" aria-hidden="true"></p>
               <span class="visually-hidden">Analizando tu mensaje. Toma unos segundos.</span>
             </div>
@@ -655,19 +710,19 @@
       const analysis = mapApiAnalysis(data, request);
       clearTimeout(pending.timeoutId);
       activeRequest = null;
-      renderSimulatorState("success", analysis);
+      finishThinking("Listo, ya tengo tu resultado.", () => renderSimulatorState("success", analysis));
     } catch (error) {
       // Una petición cancelada o sustituida no cambia la pantalla.
       if (activeRequest !== pending) return;
       clearTimeout(pending.timeoutId);
       activeRequest = null;
       if (request.catalogKey && allowCatalogFallback) {
-        renderSimulatorState("success", {
+        finishThinking("", () => renderSimulatorState("success", {
           ...SCAM_PATTERNS[request.catalogKey],
           isCatalogFallback: true
-        });
+        }));
       } else {
-        renderSimulatorState("service-error", { status: status, request: request });
+        finishThinking("", () => renderSimulatorState("service-error", { status: status, request: request }));
       }
     } finally {
       clearTimeout(pending.timeoutId);
